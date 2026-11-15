@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sycuan Golf Trip 2026 · The Golf Crew</title><meta name="description" content="Four rounds. Eight golfers. Your pocket guide to Sycuan, December 11–14, 2026."><meta name="theme-color" content="#103c2e"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: sticky tab bar, one view at a time, cards on a scorecard-green ground */
+:root{
+  --bg:#f6f4ec; --card:#ffffff; --ink:#0b2e22; --muted:#55645b;
+  --turf:#006747; --gold:#f2c230; --flag:#c3262e; --line:#d8d6c6; --soft:#e8f1ea;
+  --display:'Bricolage Grotesque',Georgia,serif; --body:'DM Sans',system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);padding-bottom:40px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.1}
+a{color:var(--turf);font-weight:700}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+header{padding:0}
+.band{background:var(--turf);color:#fff;border-bottom:6px solid var(--gold)}
+.band .wrap{padding-top:22px;padding-bottom:20px}
+.brand{display:flex;gap:14px;align-items:center}
+.band .kicker,.band .sub{color:#d9eadf}
+.band h1{margin:4px 0 0}
+.band .pill{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);color:#fff}
+.band .count b{color:var(--gold)}
+.ico{width:22px;height:22px;vertical-align:-5px;margin-right:6px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:24px 16px}
+footer svg{width:44px;height:44px}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+h1{font-size:clamp(34px,9vw,56px);font-weight:800;margin:6px 0 10px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 16px}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.pill{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:500}
+.count{margin-top:16px;display:flex;gap:10px;align-items:baseline;font-variant-numeric:tabular-nums}
+.count b{font:800 34px var(--display);color:var(--flag)}
+nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav button{flex:1;min-width:max-content;background:none;border:0;border-bottom:3px solid transparent;padding:14px 12px;font:700 15px var(--body);color:var(--muted);cursor:pointer}
+nav button[aria-selected="true"]{color:var(--turf);border-color:var(--gold)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--flag);outline-offset:2px}
+section[hidden]{display:none}
+main{padding-top:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
+.day{display:grid;gap:10px}
+.day.today{border-color:var(--flag);box-shadow:0 0 0 2px var(--flag)}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.date{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.course{font-size:26px;font-weight:800}
+.times{display:flex;gap:8px;flex-wrap:wrap}
+.tee{background:var(--turf);color:var(--gold);border-radius:8px;padding:6px 12px;font-weight:700;font-variant-numeric:tabular-nums}
+.price{font:800 20px var(--display)}
+.note{color:var(--muted);font-size:14px;margin:0}
+.groups{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px}
+.groups div{background:var(--soft);border-radius:8px;padding:8px 10px}
+.groups b{display:block;font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-block;background:var(--turf);color:#fff;border:0;border-radius:8px;padding:10px 14px;font:700 14px var(--body);text-decoration:none;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.flag{background:var(--gold);color:var(--ink)}
+h2{font-size:26px;margin:6px 0 12px}
+h3{font-size:19px;margin-bottom:4px}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
+input[type=text],select,input[type=number]{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:16px var(--body)}
+input[type=range]{width:100%;accent-color:var(--flag)}
+.big{font:800 40px var(--display);font-variant-numeric:tabular-nums}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td{padding:8px 0;border-bottom:1px solid var(--line)}
+table:not(.board) td:last-child{text-align:right;font-weight:700}
+.check{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--turf);flex:none;margin-top:2px}
+.check.done span{text-decoration:line-through;color:var(--muted)}
+.bar{height:8px;background:var(--soft);border-radius:8px;overflow:hidden;margin:6px 0 12px}
+.bar i{display:block;height:100%;background:var(--turf);width:0;transition:width .2s}
+.roster{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--turf);color:#fff;padding:10px 16px;border-radius:8px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.rost{display:grid;gap:8px;margin-top:8px}
+.rost div{display:grid;grid-template-columns:1fr 84px;gap:8px}
+.scroll{overflow-x:auto}
+.board th{background:var(--turf);color:#fff;font:700 12px var(--body);letter-spacing:.05em;text-transform:uppercase;padding:10px 6px;text-align:center;position:sticky;top:0}
+.board th:first-child{text-align:left;padding-left:12px}
+.board td{padding:6px 4px;text-align:center;border-bottom:1px solid var(--line);font-weight:400}
+.board td:first-child{text-align:left;padding-left:12px;font-weight:700;white-space:nowrap}
+.board td small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+.board td:last-child{font-weight:400}
+.odds{background:#fff;border:1px solid var(--line);border-radius:6px;padding:7px 2px;min-width:54px;font:700 14px var(--body);font-variant-numeric:tabular-nums;color:var(--ink);cursor:pointer}
+.odds.pos{color:var(--turf)}
+.odds.fav{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.odds.sel{outline:3px solid var(--flag)}
+.slip{border:2px solid var(--gold)}
+.mapcard{padding:12px}
+#svg{width:100%;height:auto;display:block;border-radius:8px;background:#dcebd8;touch-action:manipulation}
+.sea{fill:#9cc7de}.bay{fill:#9cc7de}
+.maplbl{font-family:var(--body);font-weight:700;fill:#14302a;paint-order:stroke;stroke:#f3efe3;stroke-linejoin:round}
+.pin{cursor:pointer}
+.pin .drop{animation:drop .6s cubic-bezier(.3,1.5,.5,1) both}
+.pin:focus-visible{outline:none}
+.pin:focus-visible path{stroke:#000;stroke-width:3}
+@keyframes drop{from{transform:translateY(-120px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:420px){.grid2,.roster{grid-template-columns:1fr}}
+
+/* Tournament edition */
+:root{--bg:#f1f1e9;--ink:#14382d;--turf:#174e3b;--gold:#d9b96c;--flag:#a47830;--line:#dde1d8;--soft:#edf2ec}
+body{padding-bottom:env(safe-area-inset-bottom);font-size:15px}
+.wrap{max-width:1000px}
+.band{background:radial-gradient(ellipse at 95% 0%,#38664b 0,transparent 55%),#103c2e;border-bottom:1px solid #d9b96c}
+.band .wrap{padding-top:24px;padding-bottom:20px;position:relative;overflow:hidden}
+.band .wrap:after{content:'';position:absolute;right:-80px;top:0;width:310px;height:310px;border:1px solid #ffffff16;border-radius:50%;box-shadow:0 0 0 32px #ffffff06,0 0 0 65px #ffffff04;pointer-events:none}
+h1{font-size:clamp(30px,7vw,46px);letter-spacing:-.045em}.crest{width:52px;height:52px;flex:none}
+.band .sub{margin:12px 0;font-size:14px}.kicker{font-size:10px}.stats{gap:6px}.pill{font-size:11px;padding:4px 9px}
+.count{margin-top:12px;gap:8px}.count b{font-size:26px}.count span{font-size:13px}
+nav{background:#fffef9;box-shadow:0 3px 12px #14382d08}nav .wrap{padding:0 8px;gap:0;display:grid;grid-template-columns:repeat(7,1fr)}
+nav button{min-width:0;font-size:12px;padding:14px 4px;min-height:48px;white-space:nowrap}
+nav button[aria-selected=true]{background:#edf2ec;border-color:var(--gold)}
+main{padding-top:18px}h2{font-size:25px;letter-spacing:-.03em;margin-bottom:14px}h3{letter-spacing:-.02em}
+.card{border-radius:16px;padding:16px;box-shadow:0 3px 14px #14382d05}.day{gap:9px;margin:0;border-top:3px solid var(--gold)}
+#days{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.course{font-size:27px;letter-spacing:-.04em}.date{font-size:10px;letter-spacing:.1em}.price{font-size:23px}.tee{font-size:14px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;padding:6px 12px}
+.groups{font-size:12px;line-height:1.6}.groups b{font-size:10px}.note{font-size:13px}.btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:10px 13px}.btn.alt:hover{background:var(--soft)}
+.btn:hover,.tee:hover{filter:brightness(1.08)}.toast{z-index:30;bottom:calc(18px + env(safe-area-inset-bottom));max-width:90vw;text-align:center;font-size:13px}
+.big{font-size:34px}.board th{font-size:10px}.odds{min-height:44px}.pin .drop{animation:none}.mapcard svg{max-height:300px}
+.sharebar{display:flex;gap:8px;margin-top:14px;position:relative;z-index:1}.sharebar .btn{background:#ffffff14;color:#fff;border:1px solid #ffffff30;font-size:12px}
+#assignments .groups{margin:8px 0 16px}.localnote{font-size:12px;color:var(--muted)}
+@media(max-width:600px){#days{grid-template-columns:1fr}.wrap{padding-left:14px;padding-right:14px}nav button{font-size:10px;padding:13px 2px}nav .wrap{padding:0 3px}.brand{gap:10px}.band .wrap{padding-top:18px}.band .sub{font-size:12px}.day .note{display:none}.day{padding:14px;gap:8px}.day .btn{flex:1}.course{font-size:25px}.times{gap:6px}.groups{gap:6px}.groups div{padding:7px 9px}.board td:first-child{padding-left:8px;font-size:12px}.odds{min-width:46px;font-size:12px}.board th{padding:10px 2px}.big{font-size:30px}.grid2{grid-template-columns:1fr 1fr}footer{padding:20px 12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap"><div class="brand"><svg class="crest" width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#fff" stroke="#f2c230" stroke-width="3"/><path d="M14 44 Q32 34 50 44 L50 50 Q32 42 14 50Z" fill="#006747"/><rect x="31" y="12" width="2.4" height="30" fill="#0b2e22"/><path d="M33.4 12 L47 17.5 L33.4 23Z" fill="#c3262e"/><circle cx="24" cy="44" r="3.6" fill="#fff" stroke="#0b2e22" stroke-width="1.2"/></svg><div><div class="kicker">The Golf Crew · Dec 11–14, 2026</div>
+  <h1>Sycuan Golf Trip</h1></div></div>
+  <p class="sub">Four rounds, eight golfers, three nights in El Cajon, San Diego.</p>
+  <div class="stats"><span class="pill">4 rounds</span><span class="pill">8 golfers</span><span class="pill">3 nights</span><span class="pill">Oak Glen + Willow Glen</span></div>
+  <div class="count" id="count" aria-live="polite"></div><div class="sharebar"><button class="btn" id="shareSite">Share trip ↗</button><button class="btn" id="shareCrew">Share edited lineup ↗</button></div>
+</div></header>
+
+<nav><div class="wrap" role="tablist">
+  <button role="tab" data-tab="rounds">Rounds</button>
+  <button role="tab" data-tab="map">Map</button>
+  <button role="tab" data-tab="odds">Odds</button>
+  <button role="tab" data-tab="costs">Costs</button>
+  <button role="tab" data-tab="getting-there">Travel</button>
+  <button role="tab" data-tab="checklist">Checklist</button>
+  <button role="tab" data-tab="crew">Crew</button>
+</div></nav>
+
+<main class="wrap">
+
+<section id="rounds">
+  <div class="row" style="margin-bottom:12px"><h2 style="margin:0">The tee sheet</h2><span class="date">Pacific Time · $470 each</span></div><div id="days"></div>
+  <p class="note">All times are San Diego local. Fees include carts. Calendar events use the first tee time and a four-hour estimate. Confirm everything with the golf shop.</p>
+</section>
+
+<section id="map" hidden>
+  <h2>Trip map</h2>
+  <div class="card mapcard">
+    <div class="btns" style="margin-bottom:10px"><button class="btn" id="vOver" aria-pressed="true">Overview</button><button class="btn alt" id="vZoom" aria-pressed="false">Zoom to El Cajon</button></div>
+    <svg id="svg" viewBox="0 0 800 340" role="img" aria-label="Map of the airport, hotel and golf club"></svg>
+    <p class="note">Illustrated map. Pin spots are approximate; use Directions for exact routes.</p>
+  </div>
+  <div class="card" id="detail"></div>
+</section>
+
+<section id="costs" hidden>
+  <h2>What it costs</h2>
+  <div class="card">
+    <div class="row"><span class="date">Per golfer, all four rounds</span><span class="big" id="golfPer">$470</span></div>
+    <table>
+      <tr><td>Fri · Oak Glen</td><td>$125</td></tr>
+      <tr><td>Sat · Willow Glen</td><td>$125</td></tr>
+      <tr><td>Sun · Oak Glen</td><td>$125</td></tr>
+      <tr><td>Mon · Willow Glen</td><td>$95</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h3>Hotel calculator</h3>
+    <label for="golfers">Golfers: <span id="golfersOut">8</span></label>
+    <input type="range" id="golfers" min="4" max="12" value="8">
+    <label for="occ">People per room</label>
+    <select id="occ"><option value="1">1 (solo)</option><option value="2" selected>2 (two queens)</option><option value="3">3</option><option value="4">4 (confirm with hotel)</option></select>
+    <label for="rate">Room total for 3 nights ($)</label>
+    <input type="number" id="rate" value="600" min="0" step="10" inputmode="numeric">
+    <p class="note" id="roomNote"></p>
+  </div>
+  <div class="card">
+    <div class="grid2">
+      <div><div class="date">Hotel per golfer</div><div class="big" id="hotelPer">$300</div></div>
+      <div><div class="date">Golf + hotel each</div><div class="big" id="allPer">$770</div></div>
+    </div>
+    <table style="margin-top:12px">
+      <tr><td>Group golf total</td><td id="golfTotal">$3,760</td></tr>
+      <tr><td>Rooms needed</td><td id="rooms">4</td></tr>
+      <tr><td>Group hotel total</td><td id="hotelTotal">$2,400</td></tr>
+      <tr><td>Everyone combined</td><td id="grand">$6,160</td></tr>
+    </table>
+    <p class="note" style="margin-top:10px">Excludes airfare, resort fees, taxes, food, bags, tips and transportation.</p>
+  </div>
+</section>
+
+<section id="getting-there" hidden>
+  <h2>Getting there</h2>
+  <div class="card"><h3>Airport: San Diego International (SAN)</h3>
+    <p class="note">San Diego, CA 92101. Allow time for bags and golf clubs before the drive east.</p>
+    <div class="btns" style="margin-top:10px"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=San+Diego+International+Airport">Directions</a></div></div>
+  <div class="card"><h3>Hotel: Sycuan Casino Resort</h3>
+    <p class="note">5469 Casino Way, El Cajon, CA 92019 · (619) 445-6002<br>Check-in 3 PM, checkout 11 AM. Golf shuttle is advertised as complimentary; verify hours.</p>
+    <div class="btns" style="margin-top:10px"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=Sycuan+Casino+Resort,+5469+Casino+Way,+El+Cajon,+CA+92019">Directions</a><a class="btn alt" href="tel:+16194456002">(619) 445-6002</a><a class="btn alt" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=San+Diego+International+Airport&destination=Sycuan+Casino+Resort,+El+Cajon,+CA">Airport to hotel</a></div></div>
+  <div class="card"><h3>Golf: Singing Hills Golf Club</h3>
+    <p class="note">3007 Dehesa Road, El Cajon, CA 92019 · (619) 442-3425<br>Oak Glen and Willow Glen share one clubhouse and golf shop.</p>
+    <div class="btns" style="margin-top:10px"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=Singing+Hills+Golf+Club,+3007+Dehesa+Road,+El+Cajon,+CA+92019">Directions</a><a class="btn alt" href="tel:+16194423425">(619) 442-3425</a><a class="btn alt" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=Sycuan+Casino+Resort,+El+Cajon,+CA&destination=Singing+Hills+Golf+Club,+3007+Dehesa+Road,+El+Cajon,+CA">Hotel to course</a></div></div>
+  <div class="card"><h3>Drive times (estimates)</h3>
+    <table><tr><td>Airport to hotel</td><td>30–45 min</td></tr><tr><td>Hotel to course</td><td>10–15 min</td></tr><tr><td>Oak Glen to Willow Glen</td><td>Same facility</td></tr></table></div>
+  <div class="card"><h3>Heads up</h3>
+    <p class="note"><b>Friday:</b> first tee is 11:33 AM. A Friday flight can be tight after bags and the drive. Coordinate arrivals.<br><br>
+    <b>Shuttle:</b> Call the hotel for pickup times, locations and club capacity.<br><br>
+    <b>Monday:</b> Check out before golf (11 AM) and ask the front desk about luggage storage.</p></div>
+</section>
+
+<section id="checklist" hidden>
+  <h2>Before you fly</h2>
+  <div class="row"><span class="note" id="progTxt"></span></div>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="card" id="list"></div>
+  <button class="btn alt" id="resetList">Reset checklist</button>
+  <p class="note" style="margin-top:8px">Saved on this device only.</p>
+</section>
+
+<section id="crew" hidden>
+  <h2>The crew</h2><p class="localnote">Changes save on this device. Use “Share edited lineup” to send your roster and round assignments to the crew.</p>
+  <div class="card">
+    <h3>Foursome A</h3>
+    <div class="rost" id="rostA"></div>
+    <h3 style="margin-top:16px">Foursome B</h3>
+    <div class="rost" id="rostB"></div>
+    <p class="note" style="margin-top:10px">Edit any name or handicap and the odds update. The TBA handicap is a placeholder.</p>
+    <div class="btns" style="margin-top:12px"><button class="btn flag" id="shuffle">Shuffle foursomes</button><button class="btn alt" id="clearGroups">Back to A / B</button></div>
+  </div>
+  <div class="card">
+    <h3>Assignments by round</h3><div id="assignments"></div><h3>Share with the crew</h3>
+    <p class="note">Copy a plain-text summary to paste into the group chat.</p>
+    <div class="btns" style="margin-top:10px"><button class="btn" id="copy">Copy trip summary</button></div>
+  </div>
+</section>
+
+<section id="odds" hidden>
+  <h2>The odds board</h2>
+  <p class="note">Odds come from handicaps and 20,000 simulated four-round trips, with a bookmaker's cut built in. Play money only. Tap any price to build a play-money pick.</p>
+  <div class="card slip" id="slip"></div>
+  <div class="card" style="padding:0">
+    <div class="scroll"><table class="board" id="board"></table></div>
+  </div>
+  <div class="card"><h3>Foursome showdown</h3><p class="note">Lowest combined net score over four rounds. Original A / B teams remain fixed; shuffled tee groups do not change these teams.</p><div class="btns" id="team" style="margin-top:10px"></div></div>
+  <div class="card"><h3>Your bets</h3><div id="bets"></div></div>
+  <p class="note">Net = gross minus handicap. Best round and Blowup are the lowest and highest single-round gross score in the group.</p>
+</section>
+
+</main>
+<footer><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#fff" stroke="#f2c230" stroke-width="3"/><path d="M14 44 Q32 34 50 44 L50 50 Q32 42 14 50Z" fill="#006747"/><rect x="31" y="12" width="2.4" height="30" fill="#0b2e22"/><path d="M33.4 12 L47 17.5 L33.4 23Z" fill="#c3262e"/><circle cx="24" cy="44" r="3.6" fill="#fff" stroke="#0b2e22" stroke-width="1.2"/></svg><br>The Golf Crew · Dec 11–14, 2026<br>Planning guide, not a reservation confirmation.</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+var ROUNDS=[
+ {d:'20261211',label:'Fri · Dec 11',course:'Oak Glen',t:['11:33','11:44'],fee:125,note:'Aim to be at the club around 10:45 AM. If flying in Friday, leave plenty of arrival time.'},
+ {d:'20261212',label:'Sat · Dec 12',course:'Willow Glen',t:['09:10','09:21'],fee:125,note:'Leave the hotel around 8:00 AM, subject to shuttle schedule.'},
+ {d:'20261213',label:'Sun · Dec 13',course:'Oak Glen',t:['09:32','09:43'],fee:125,note:'Leave the hotel around 8:20 AM, subject to shuttle schedule.'},
+ {d:'20261214',label:'Mon · Dec 14',course:'Willow Glen',t:['09:32','09:43'],fee:95,note:'Check out and arrange luggage storage before golf if flying home Monday.'}
+];
+var CHECK=['Confirm flight arrival time and airport transfer','Confirm room assignments and final hotel charges','Check airline golf-bag fees and baggage allowance','Confirm all four tee times with the course','Ask the casino about complimentary golf shuttle times','Pack golf shoes, glove, balls, layers and ID','Arrange Monday luggage storage and airport ride','Share this guide with the other seven golfers'];
+var CLUB='Singing Hills Golf Club, 3007 Dehesa Road, El Cajon, CA 92019';
+function $(id){return document.getElementById(id)}
+function store(k,v){try{if(v===undefined){return JSON.parse(localStorage.getItem(k))}localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+function fmt(t){var p=t.split(':'),h=+p[0];return (h>12?h-12:h)+':'+p[1]+(h>=12?' PM':' AM')}
+function money(n){return '$'+Math.round(n).toLocaleString('en-US')}
+function toast(m){var t=$('toast');t.textContent=m;t.className='toast on';setTimeout(function(){t.className='toast'},1800)}
+
+/* tabs + hash routing */
+var TABS=['rounds','map','odds','costs','getting-there','checklist','crew'];
+function show(){var h=location.hash.slice(1);if(TABS.indexOf(h)<0)h='rounds';
+ TABS.forEach(function(t){$(t).hidden=t!==h});
+ document.querySelectorAll('nav button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.tab===h)})}
+document.querySelectorAll('nav button').forEach(function(b){b.onclick=function(){location.hash=b.dataset.tab;window.scrollTo(0,0)}});
+window.addEventListener('hashchange',show);
+
+/* countdown */
+function tick(){var start=new Date('2026-12-11T11:33:00-08:00'),now=new Date(),ms=start-now,el=$('count');
+ if(ms>0){var d=Math.floor(ms/864e5);el.innerHTML='<b>'+d+'</b><span>day'+(d===1?'':'s')+' to the first tee</span>'}
+ else if(now<new Date('2026-12-15T00:00:00-08:00')){el.innerHTML='<b>Game on.</b>'}else{el.innerHTML='<span>Trip complete. Run it back.</span>'}}
+tick();setInterval(tick,60000);
+
+/* rounds */
+var DEF=[{n:'Pat',h:9},{n:'Twiggy',h:8},{n:'Jordan',h:4},{n:'Nate',h:15},{n:'Chase',h:9},{n:'Micah',h:10.3},{n:'Esparza',h:13.4},{n:'TBA',h:12}];
+var ROSTER=store('roster2')||DEF;
+if(!Array.isArray(ROSTER)||ROSTER.length!==8)ROSTER=DEF.map(p=>({...p}));
+var groups=store('groups2')||null;
+function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function lbl(p){return esc(p.n)+' ('+p.h+')'}
+function grp(i){var g=groups&&groups[i]?groups[i]:[[0,1,2,3],[4,5,6,7]],r=ROUNDS[i];
+ return '<div class="groups"><div><b>'+fmt(r.t[0])+'</b>'+g[0].map(function(k){return lbl(ROSTER[k])}).join(', ')+'</div><div><b>'+fmt(r.t[1])+'</b>'+g[1].map(function(k){return lbl(ROSTER[k])}).join(', ')+'</div></div>'}
+function renderDays(){
+ var key=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).replace(/-/g,'');
+ $('days').innerHTML=ROUNDS.map(function(r,i){
+  var s=r.t[0].split(':'),endH=+s[0]+4,
+   cal='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Golf: '+r.course+' (Round '+(i+1)+')')+'&dates='+r.d+'T'+s[0]+s[1]+'00/'+r.d+'T'+('0'+endH).slice(-2)+s[1]+'00&ctz=America/Los_Angeles&location='+encodeURIComponent(CLUB)+'&details='+encodeURIComponent('Tee times '+r.t.map(fmt).join(' & ')+'. 8 players, carts included.'),
+   dir='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(CLUB);
+  return '<article class="card day'+(r.d===key?' today':'')+'"><div class="row"><span class="date">Round '+(i+1)+' · '+r.label+'</span><span class="price">$'+r.fee+'</span></div>'+
+   '<div class="course">'+r.course+'</div><div class="times">'+r.t.map(function(t){return '<a class="tee" href="#crew" aria-label="See foursomes for '+fmt(t)+'">'+fmt(t)+'</a>'}).join('')+'</div>'+grp(i)+
+   '<p class="note">'+r.note+'</p><div class="btns"><a class="btn" target="_blank" rel="noopener" href="'+dir+'">Directions</a><a class="btn alt" target="_blank" rel="noopener" href="'+cal+'">Add to calendar</a></div></article>'}).join('');$('assignments').innerHTML=ROUNDS.map((r,i)=>'<div class="date">'+r.label+' · '+r.course+'</div>'+grp(i)).join('')}
+renderDays();
+
+/* costs */
+var GOLF=ROUNDS.reduce(function(a,r){return a+r.fee},0);
+function calc(){var n=+$('golfers').value,occ=+$('occ').value,rate=Math.max(0,+$('rate').value||0),rooms=Math.ceil(n/occ),hotel=rooms*rate;
+ $('golfersOut').textContent=n;$('golfPer').textContent=money(GOLF);
+ $('hotelPer').textContent=money(hotel/n);$('allPer').textContent=money(GOLF+hotel/n);
+ $('golfTotal').textContent=money(GOLF*n);$('rooms').textContent=rooms;$('hotelTotal').textContent=money(hotel);$('grand').textContent=money(GOLF*n+hotel);
+ $('roomNote').textContent=occ===4?'Four per room may be restricted or carry extra charges. Confirm with the hotel.':(n%occ?'One room is not full, so the per-golfer figure is an average.':'')}
+['golfers','occ','rate'].forEach(function(id){$(id).addEventListener('input',calc)});calc();
+
+/* checklist */
+var done=store('done')||[];
+function renderList(){
+ $('list').innerHTML=CHECK.map(function(c,i){var on=done.indexOf(i)>-1;
+  return '<label class="check'+(on?' done':'')+'" style="margin:0"><input type="checkbox" data-i="'+i+'"'+(on?' checked':'')+'><span>'+c+'</span></label>'}).join('');
+ $('progTxt').textContent=done.length+' of '+CHECK.length+' done';$('prog').style.width=(done.length/CHECK.length*100)+'%';
+ $('list').querySelectorAll('input').forEach(function(cb){cb.onchange=function(){var i=+cb.dataset.i,k=done.indexOf(i);if(k>-1)done.splice(k,1);else done.push(i);store('done',done);renderList()}})}
+$('resetList').onclick=function(){done=[];store('done',done);renderList()};renderList();
+
+/* crew */
+function rosterRow(i){var p=ROSTER[i];return '<div><input type="text" id="n'+i+'" aria-label="Golfer '+(i+1)+' name" value="'+esc(p.n)+'"><input type="number" id="h'+i+'" aria-label="'+esc(p.n)+' handicap" value="'+p.h+'" step="0.1" min="0" max="36" inputmode="decimal"></div>'}
+$('rostA').innerHTML=[0,1,2,3].map(rosterRow).join('');$('rostB').innerHTML=[4,5,6,7].map(rosterRow).join('');
+var oddsTimer;
+ROSTER.forEach(function(_,i){['n','h'].forEach(function(k){$(k+i).addEventListener('input',function(){
+ ROSTER[i]={n:($('n'+i).value.trim()||'Golfer '+(i+1)).slice(0,40),h:Math.min(36,Math.max(0,parseFloat($('h'+i).value)||0))};store('roster2',ROSTER);renderDays();
+ clearTimeout(oddsTimer);oddsTimer=setTimeout(function(){pick=null;renderOdds();renderSlip()},200)})})});
+$('shuffle').onclick=function(){
+ groups=ROUNDS.map(function(){var a=[0,1,2,3,4,5,6,7];for(var i=7;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return [a.slice(0,4),a.slice(4)]});
+ store('groups2',groups);renderDays();toast('Foursomes set. See Rounds.')};
+$('clearGroups').onclick=function(){groups=null;store('groups2',null);renderDays();toast('Back to A / B')};
+$('copy').onclick=function(){copyText('SYCUAN GOLF TRIP · Dec 11–14, 2026\nAll tee times Pacific · Carts included\n'+ROUNDS.map(r=>r.label+' · '+r.course+' · '+r.t.map(fmt).join(' / ')+' · $'+r.fee).join('\n')+'\nGolf: $470 each\nHotel: Sycuan Casino Resort · 5469 Casino Way, El Cajon · (619) 445-6002\nCourse: '+CLUB+'\nCrew: '+ROSTER.map(p=>p.n+' ('+p.h+')').join(', ')+'\n'+PUBLIC_URL)};
+
+/* odds */
+//SIM-START
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function simulate(R){
+ var N=20000,n=R.length,rand=rng(20261211),
+  gauss=function(){return Math.sqrt(-2*Math.log(1-rand()))*Math.cos(6.2831853*rand())},
+  c={net:[],gross:[],low:[],high:[]},teamA=0,i,t,r;
+ for(i=0;i<n;i++){c.net.push(0);c.gross.push(0);c.low.push(0);c.high.push(0)}
+ for(t=0;t<N;t++){
+  var net=[],gr=[],lo=1e9,loI=0,hi=-1e9,hiI=0;
+  for(i=0;i<n;i++){var h=R[i].h,sd=2.2+0.28*h,tot=0;
+   for(r=0;r<4;r++){var g=Math.max(66,Math.round(72+h+sd*gauss()+(rand()<0.06?3+rand()*5:0)));tot+=g;
+    var a=g+rand()*0.5;if(a<lo){lo=a;loI=i}var b=g+rand()*0.5;if(b>hi){hi=b;hiI=i}}
+   gr.push(tot+rand()*0.5);net.push(tot-4*h+rand()*0.5)}
+  var bn=0,bg=0;for(i=1;i<n;i++){if(net[i]<net[bn])bn=i;if(gr[i]<gr[bg])bg=i}
+  c.net[bn]++;c.gross[bg]++;c.low[loI]++;c.high[hiI]++;
+  var sa=0,sb=0;for(i=0;i<n;i++){if(i<n/2)sa+=net[i];else sb+=net[i]}if(sa<sb)teamA++}
+ var norm=function(a){return a.map(function(x){return x/N})};
+ return {net:norm(c.net),gross:norm(c.gross),low:norm(c.low),high:norm(c.high),team:teamA/N}}
+function american(p,or){var q=Math.min(0.97,Math.max(0.004,p)*or),o=q>=0.5?-q/(1-q)*100:(1-q)/q*100;return Math.min(9900,Math.round(o/5)*5||5)}
+function fo(o){return o>0?'+'+o:''+o}
+function win(stake,o){return o>0?stake*o/100:stake*100/-o}
+//SIM-END
+var MK=[['net','Net'],['gross','Gross'],['low','Best rd'],['high','Blowup']],pick=null,bets=store('bets')||[],SIM;
+function renderOdds(){
+ SIM=simulate(ROSTER);var OR=1.12,rows='',fav={};
+ MK.forEach(function(m){var best=0;SIM[m[0]].forEach(function(p,i){if(p>SIM[m[0]][best])best=i});fav[m[0]]=best});
+ ROSTER.forEach(function(p,i){rows+='<tr><td>'+esc(p.n)+'<small>HC '+p.h+'</small></td>'+MK.map(function(m){var o=american(SIM[m[0]][i],OR);
+  return '<td><button class="odds'+(o>0?' pos':'')+(fav[m[0]]===i?' fav':'')+(pick&&pick.k===m[0]+i?' sel':'')+'" data-k="'+m[0]+i+'" data-o="'+o+'" data-l="'+esc(p.n)+' · '+m[1]+(m[0]==='net'?' champion':m[0]==='gross'?' champion':'')+'">'+fo(o)+'</button></td>'}).join('')+'</tr>'});
+ $('board').innerHTML='<thead><tr><th>Golfer</th>'+MK.map(function(m){return '<th>'+m[1]+'</th>'}).join('')+'</tr></thead><tbody>'+rows+'</tbody>';
+ var oa=american(SIM.team,1.05),ob=american(1-SIM.team,1.05);
+ $('team').innerHTML=[['A',oa],['B',ob]].map(function(x){return '<button class="odds'+(x[1]>0?' pos':'')+(pick&&pick.k==='team'+x[0]?' sel':'')+'" style="padding:10px 16px" data-k="team'+x[0]+'" data-o="'+x[1]+'" data-l="Foursome '+x[0]+' wins">Foursome '+x[0]+' &nbsp;'+fo(x[1])+'</button>'}).join('');
+ document.querySelectorAll('.odds').forEach(function(b){b.onclick=function(){pick={k:b.dataset.k,o:+b.dataset.o,l:b.dataset.l};renderOdds();renderSlip()}})}
+function renderSlip(){
+ var el=$('slip');
+ if(!pick){el.innerHTML='<h3>Bet slip</h3><p class="note">Tap a price on the board to start. Gold marks the favorite in each column.</p>';return}
+ var st=+(el.dataset.stake||20);
+ el.innerHTML='<h3>Bet slip</h3><div class="row" style="margin:6px 0"><b>'+esc(pick.l)+'</b><span class="price">'+fo(pick.o)+'</span></div>'+
+  '<label for="stake">Play-money stake ($)</label><input type="number" id="stake" value="'+st+'" min="1" step="5" inputmode="numeric">'+
+  '<p class="note" style="margin:10px 0">To win <b id="toWin"></b> · returns <b id="ret"></b></p><div class="btns"><button class="btn flag" id="place">Place bet</button><button class="btn alt" id="cancel">Clear</button></div>';
+ function up(){var s=Math.max(0,+$('stake').value||0),w=win(s,pick.o);el.dataset.stake=s;$('toWin').textContent=money(w);$('ret').textContent=money(s+w)}
+ $('stake').oninput=up;up();
+ $('cancel').onclick=function(){pick=null;renderOdds();renderSlip()};
+ $('place').onclick=function(){var s=+$('stake').value||0;if(s<=0)return;bets.push({l:pick.l,o:pick.o,s:s});store('bets',bets);pick=null;renderOdds();renderSlip();renderBets();toast('Play-money pick saved. Bragging rights only.')}}
+function renderBets(){
+ $('bets').innerHTML=bets.length?'<table>'+bets.map(function(b,i){return '<tr><td>'+esc(b.l)+' <span class="note">('+fo(b.o)+')</span></td><td>$'+b.s+' to win '+money(win(b.s,b.o))+' <button class="btn alt" style="padding:4px 8px" data-i="'+i+'" aria-label="Remove bet">x</button></td></tr>'}).join('')+'</table>':'<p class="note">No bets yet.</p>';
+ $('bets').querySelectorAll('button').forEach(function(b){b.onclick=function(){bets.splice(+b.dataset.i,1);store('bets',bets);renderBets()}})}
+renderOdds();renderSlip();renderBets();
+
+/* map: inline SVG, since remote map tiles cannot load in an artifact */
+var PLACES=[
+ {id:'air',name:'San Diego Airport (SAN)',short:'Airport',x:170,y:125,color:'#2b6cb0',addr:'San Diego, CA 92101',phone:'',info:'Arrival and departure. Allow time for bags and golf clubs.',q:'San Diego International Airport',lx:16,ly:-8,a:'start'},
+ {id:'hotel',name:'Sycuan Casino Resort',short:'Hotel',x:670,y:117,color:'#d8452b',addr:'5469 Casino Way, El Cajon, CA 92019',phone:'(619) 445-6002',info:'Home base for three nights. Check-in 3 PM, checkout 11 AM.',q:'Sycuan Casino Resort, 5469 Casino Way, El Cajon, CA 92019',lx:-16,ly:-8,a:'end'},
+ {id:'golf',name:'Singing Hills Golf Club',short:'Golf club',x:684,y:81,color:'#2f6b4f',addr:'3007 Dehesa Road, El Cajon, CA 92019',phone:'(619) 442-3425',info:'Oak Glen and Willow Glen. Same clubhouse all four days.',q:'Singing Hills Golf Club, 3007 Dehesa Road, El Cajon, CA 92019',lx:-16,ly:-8,a:'end'}
+];
+var sel='golf',view='over',VB={over:[0,0,800,340],zoom:[600,52,120,51]};
+var NS='http://www.w3.org/2000/svg';
+function drawMap(){
+ var v=VB[view],k=v[2]/800,pk=2.2*k,fs=15*k*1.5,svg=$('svg');
+ svg.setAttribute('viewBox',v.join(' '));
+ var h='<path class="sea" d="M0,0 L70,0 C80,60 60,100 85,150 C95,190 70,230 100,270 L120,340 L0,340Z"/>'+
+  '<path class="bay" d="M130,150 C190,140 240,200 220,300 L170,300 C150,240 120,190 130,150Z"/>'+
+  '<text class="maplbl" x="20" y="180" font-size="'+(14*k*1.4)+'" stroke-width="'+(3*k)+'">PACIFIC OCEAN</text>'+
+  '<text class="maplbl" x="400" y="290" font-size="'+(14*k*1.4)+'" stroke-width="'+(3*k)+'" opacity=".6">SAN DIEGO COUNTY</text>'+
+  '<path d="M170,125 C320,140 480,100 670,117 L684,81" fill="none" stroke="#14302a" stroke-opacity=".55" stroke-width="'+(2.5*k*1.5)+'" stroke-dasharray="'+(8*k*1.5)+' '+(6*k*1.5)+'" stroke-linecap="round"/>';
+ PLACES.forEach(function(p,i){
+  h+='<g class="pin" tabindex="0" role="button" aria-label="'+p.name+'" data-id="'+p.id+'" transform="translate('+p.x+','+p.y+')">'+
+   '<g class="drop" style="animation-delay:'+(i*0.18)+'s"><ellipse rx="'+(8*pk)+'" ry="'+(3*pk)+'" fill="#000" opacity=".25"/>'+
+   '<g transform="scale('+pk+')"><path d="M0,0 C-6,-9 -9,-13 -9,-18 a9,9 0 1 1 18,0 C9,-13 6,-9 0,0Z" fill="'+p.color+'" stroke="#fff" stroke-width="'+(p.id===sel?2.5:1.2)+'"/><circle cy="-18" r="'+(p.id===sel?4.5:3.2)+'" fill="#fff"/></g>'+
+   '<text class="maplbl" x="'+(p.lx*k*1.6)+'" y="'+(p.ly*k*1.6-5*pk)+'" text-anchor="'+p.a+'" font-size="'+fs+'" stroke-width="'+(3.5*k*1.5)+'">'+p.short+'</text></g></g>';
+ });
+ svg.innerHTML=h;
+ svg.querySelectorAll('.pin').forEach(function(g){
+  function pick(){sel=g.dataset.id;if(sel==='air')view='over';drawMap();detail()}
+  g.onclick=pick;g.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}}});
+ $('vOver').className='btn'+(view==='over'?'':' alt');$('vZoom').className='btn'+(view==='zoom'?'':' alt');
+ $('vOver').setAttribute('aria-pressed',view==='over');$('vZoom').setAttribute('aria-pressed',view==='zoom')}
+function detail(){
+ var p=PLACES.filter(function(x){return x.id===sel})[0],
+  chips=PLACES.map(function(x){return '<button class="btn'+(x.id===sel?'':' alt')+'" data-id="'+x.id+'">'+x.short+'</button>'}).join('');
+ $('detail').innerHTML='<div class="btns" style="margin-bottom:12px">'+chips+'</div><h3>'+p.name+'</h3><p class="note">'+p.addr+(p.phone?' · '+p.phone:'')+'<br>'+p.info+'</p>'+
+  '<div class="btns" style="margin-top:10px"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(p.q)+'">Directions</a><a class="btn alt" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.q)+'">Open in Google Maps</a></div>';
+ $('detail').querySelectorAll('button').forEach(function(b){b.onclick=function(){sel=b.dataset.id;if(sel==='air')view='over';drawMap();detail()}})}
+$('vOver').onclick=function(){view='over';drawMap()};
+$('vZoom').onclick=function(){view='zoom';drawMap()};
+drawMap();detail();
+
+var PUBLIC_URL='https://micahp20.github.io/sycuan-golf-trip/';
+async function copyText(t){try{await navigator.clipboard.writeText(t);toast('Copied to clipboard')}catch(e){var dialog=document.createElement('dialog');dialog.innerHTML='<h3>Copy and share</h3><textarea aria-label="Text to copy" style="width:100%;height:180px"></textarea><button class="btn">Close</button>';document.body.append(dialog);dialog.querySelector('textarea').value=t;dialog.querySelector('button').onclick=()=>dialog.remove();dialog.showModal();dialog.querySelector('textarea').select()}}
+async function shareLink(url){try{if(navigator.share){await navigator.share({title:'Sycuan Golf Trip 2026',url:url});return}}catch(e){if(e.name==='AbortError')return}await copyText(url)}
+$('shareSite').onclick=()=>shareLink(PUBLIC_URL);
+$('shareCrew').onclick=()=>shareLink(PUBLIC_URL+'#lineup='+encodeURIComponent(JSON.stringify({r:ROSTER,g:groups})));
+function importLineup(){if(!location.hash.startsWith('#lineup='))return;try{var data=JSON.parse(decodeURIComponent(location.hash.slice(8)));if(!Array.isArray(data.r)||data.r.length!==8)throw Error();var rr=data.r.map(p=>({n:String(p.n).slice(0,40),h:Math.min(36,Math.max(0,Number(p.h)||0))}));var gg=data.g;if(gg!==null&&(!Array.isArray(gg)||gg.length!==4||!gg.every(g=>Array.isArray(g)&&g.length===2&&g.every(a=>Array.isArray(a)&&a.length===4)&&g.flat().slice().sort().join(',')==='0,1,2,3,4,5,6,7')))throw Error();ROSTER=rr;groups=gg;store('roster2',ROSTER);store('groups2',groups);ROSTER.forEach((p,i)=>{$('n'+i).value=p.n;$('h'+i).value=p.h});renderDays();renderOdds();location.hash='crew';toast('Shared lineup loaded')}catch(e){toast('This lineup link is invalid');location.hash='crew'}}
+window.addEventListener('hashchange',importLineup);importLineup();
+// Keep budget inputs between visits.
+var budget=store('sycuanBudget');if(budget){['golfers','occ','rate'].forEach(id=>{if(budget[id]!==undefined)$(id).value=budget[id]});calc()}
+['golfers','occ','rate'].forEach(id=>$(id).addEventListener('input',()=>store('sycuanBudget',{golfers:$('golfers').value,occ:$('occ').value,rate:$('rate').value})));
+
+show();
+</script>
+</body>
+</html>
