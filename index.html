@@ -130,14 +130,30 @@ main{padding-top:18px}h2{font-size:25px;letter-spacing:-.03em;margin-bottom:14px
 #assignments .groups{margin:8px 0 16px}.localnote{font-size:12px;color:var(--muted)}
 @media(max-width:600px){#days{grid-template-columns:1fr}.wrap{padding-left:14px;padding-right:14px}nav button{font-size:10px;padding:13px 2px}nav .wrap{padding:0 3px}.brand{gap:10px}.band .wrap{padding-top:18px}.band .sub{font-size:12px}.day .note{display:none}.day{padding:14px;gap:8px}.day .btn{flex:1}.course{font-size:25px}.times{gap:6px}.groups{gap:6px}.groups div{padding:7px 9px}.board td:first-child{padding-left:8px;font-size:12px}.odds{min-width:46px;font-size:12px}.board th{padding:10px 2px}.big{font-size:30px}.grid2{grid-template-columns:1fr 1fr}footer{padding:20px 12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+
+/* Trip guide: tournament masthead and a two-column weekend tee sheet. */
+.band{background:#113f32;color:white;border-bottom:5px solid #dbbd72}
+.band .wrap,main.wrap,nav .wrap{max-width:1060px}
+.band .wrap{padding-block:clamp(24px,4vw,48px);isolation:isolate}
+.band .wrap:after{width:260px;height:390px;right:8%;top:-90px;border-radius:48% 58% 42% 67%;transform:rotate(36deg);border-color:#ffffff26;box-shadow:0 0 0 18px #ffffff09,0 0 0 38px #ffffff09,0 0 0 62px #ffffff09,0 0 0 91px #ffffff09;z-index:-1}
+.band h1,.course,main h2{font-family:Georgia,serif;font-weight:normal;letter-spacing:-.045em}
+.band h1{font-size:clamp(2.6rem,7vw,5rem);line-height:1}
+.band .kicker{color:#f1d893;font-size:.82rem}
+.band .sub{font-size:1.05rem}.band .pill{border-radius:5px}
+main.wrap{padding-block:28px 48px}main h2{font-size:clamp(2rem,5vw,3rem)}
+#days{display:grid;gap:16px}#days>.card{margin:0;border-top:4px solid #226047}
+.course{font-size:2rem}.groups{font-size:.94rem}.groups b,.date{font-size:.8rem}
+nav .wrap{overflow-x:auto;display:flex}nav button{flex:1 0 auto;padding-inline:12px;font-size:.9rem}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #b97713;outline-offset:2px}
+@media(min-width:760px){#days{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
 <header class="band"><div class="wrap"><div class="brand"><svg class="crest" width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#fff" stroke="#f2c230" stroke-width="3"/><path d="M14 44 Q32 34 50 44 L50 50 Q32 42 14 50Z" fill="#006747"/><rect x="31" y="12" width="2.4" height="30" fill="#0b2e22"/><path d="M33.4 12 L47 17.5 L33.4 23Z" fill="#c3262e"/><circle cx="24" cy="44" r="3.6" fill="#fff" stroke="#0b2e22" stroke-width="1.2"/></svg><div><div class="kicker">The Golf Crew · Dec 11–14, 2026</div>
   <h1>Sycuan Golf Trip</h1></div></div>
-  <p class="sub">Four rounds, eight golfers, three nights in El Cajon, San Diego.</p>
+  <p class="sub">Singing Hills Golf Club · El Cajon, California</p>
   <div class="stats"><span class="pill">4 rounds</span><span class="pill">8 golfers</span><span class="pill">3 nights</span><span class="pill">Oak Glen + Willow Glen</span></div>
-  <div class="count" id="count" aria-live="polite"></div><div class="sharebar"><button class="btn" id="shareSite">Share trip ↗</button><button class="btn" id="shareCrew">Share edited lineup ↗</button></div>
+  <div class="count" id="count" aria-live="polite"></div><div class="sharebar"><button class="btn" id="shareSite">Share trip</button><button class="btn" id="shareCrew">Share lineup</button></div>
 </div></header>
 
 <nav><div class="wrap" role="tablist">
@@ -238,7 +254,7 @@ main{padding-top:18px}h2{font-size:25px;letter-spacing:-.03em;margin-bottom:14px
     <div class="rost" id="rostA"></div>
     <h3 style="margin-top:16px">Foursome B</h3>
     <div class="rost" id="rostB"></div>
-    <p class="note" style="margin-top:10px">Edit any name or handicap and the odds update. The TBA handicap is a placeholder.</p>
+    <p class="note" style="margin-top:10px">Edit any name or handicap and the odds update.</p>
     <div class="btns" style="margin-top:12px"><button class="btn flag" id="shuffle">Shuffle foursomes</button><button class="btn alt" id="clearGroups">Back to A / B</button></div>
   </div>
   <div class="card">
@@ -294,9 +310,14 @@ function tick(){var start=new Date('2026-12-11T11:33:00-08:00'),now=new Date(),m
 tick();setInterval(tick,60000);
 
 /* rounds */
-var DEF=[{n:'Pat',h:9},{n:'Twiggy',h:8},{n:'Jordan',h:4},{n:'Nate',h:15},{n:'Chase',h:9},{n:'Micah',h:10.3},{n:'Esparza',h:13.4},{n:'TBA',h:12}];
+var DEF=[{n:'Pat',h:9},{n:'Twiggy',h:8},{n:'Jordan',h:4},{n:'Nate',h:15},{n:'Chase',h:9},{n:'Micah',h:10.3},{n:'Esparza',h:13.4},{n:'Mike Arling',h:10}];
 var ROSTER=store('roster2')||DEF;
 if(!Array.isArray(ROSTER)||ROSTER.length!==8)ROSTER=DEF.map(p=>({...p}));
+function resolveOpenSpot(roster){
+ if(roster[7] && roster[7].n==='TBA' && Number(roster[7].h)===12) roster[7]={...DEF[7]};
+ return roster;
+}
+ROSTER=resolveOpenSpot(ROSTER);
 var groups=store('groups2')||null;
 function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function lbl(p){return esc(p.n)+' ('+p.h+')'}
@@ -436,7 +457,7 @@ async function copyText(t){try{await navigator.clipboard.writeText(t);toast('Cop
 async function shareLink(url){try{if(navigator.share){await navigator.share({title:'Sycuan Golf Trip 2026',url:url});return}}catch(e){if(e.name==='AbortError')return}await copyText(url)}
 $('shareSite').onclick=()=>shareLink(PUBLIC_URL);
 $('shareCrew').onclick=()=>shareLink(PUBLIC_URL+'#lineup='+encodeURIComponent(JSON.stringify({r:ROSTER,g:groups})));
-function importLineup(){if(!location.hash.startsWith('#lineup='))return;try{var data=JSON.parse(decodeURIComponent(location.hash.slice(8)));if(!Array.isArray(data.r)||data.r.length!==8)throw Error();var rr=data.r.map(p=>({n:String(p.n).slice(0,40),h:Math.min(36,Math.max(0,Number(p.h)||0))}));var gg=data.g;if(gg!==null&&(!Array.isArray(gg)||gg.length!==4||!gg.every(g=>Array.isArray(g)&&g.length===2&&g.every(a=>Array.isArray(a)&&a.length===4)&&g.flat().slice().sort().join(',')==='0,1,2,3,4,5,6,7')))throw Error();ROSTER=rr;groups=gg;store('roster2',ROSTER);store('groups2',groups);ROSTER.forEach((p,i)=>{$('n'+i).value=p.n;$('h'+i).value=p.h});renderDays();renderOdds();location.hash='crew';toast('Shared lineup loaded')}catch(e){toast('This lineup link is invalid');location.hash='crew'}}
+function importLineup(){if(!location.hash.startsWith('#lineup='))return;try{var data=JSON.parse(decodeURIComponent(location.hash.slice(8)));if(!Array.isArray(data.r)||data.r.length!==8)throw Error();var rr=data.r.map(p=>({n:String(p.n).slice(0,40),h:Math.min(36,Math.max(0,Number(p.h)||0))}));var gg=data.g;if(gg!==null&&(!Array.isArray(gg)||gg.length!==4||!gg.every(g=>Array.isArray(g)&&g.length===2&&g.every(a=>Array.isArray(a)&&a.length===4)&&g.flat().slice().sort().join(',')==='0,1,2,3,4,5,6,7')))throw Error();ROSTER=resolveOpenSpot(rr);groups=gg;store('roster2',ROSTER);store('groups2',groups);ROSTER.forEach((p,i)=>{$('n'+i).value=p.n;$('h'+i).value=p.h});renderDays();renderOdds();location.hash='crew';toast('Shared lineup loaded')}catch(e){toast('This lineup link is invalid');location.hash='crew'}}
 window.addEventListener('hashchange',importLineup);importLineup();
 // Keep budget inputs between visits.
 var budget=store('sycuanBudget');if(budget){['golfers','occ','rate'].forEach(id=>{if(budget[id]!==undefined)$(id).value=budget[id]});calc()}
