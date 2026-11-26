@@ -158,6 +158,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #b977
 
 <nav><div class="wrap" role="tablist">
   <button role="tab" data-tab="rounds">Rounds</button>
+  <button role="tab" data-tab="cup">Ryder Cup</button>
   <button role="tab" data-tab="map">Map</button>
   <button role="tab" data-tab="odds">Odds</button>
   <button role="tab" data-tab="costs">Costs</button>
@@ -173,6 +174,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #b977
   <p class="note">All times are San Diego local. Fees include carts. Calendar events use the first tee time and a four-hour estimate. Confirm everything with the golf shop.</p>
 </section>
 
+<section id="cup" hidden><h2>Ryder Cup captain picks</h2><p>Two teams of four. Choose both captains, then alternate picks. The first captain selected picks first.</p><div id="draftBoard" class="card"></div></section>
 <section id="map" hidden>
   <h2>Trip map</h2>
   <div class="card mapcard">
@@ -296,8 +298,9 @@ function money(n){return '$'+Math.round(n).toLocaleString('en-US')}
 function toast(m){var t=$('toast');t.textContent=m;t.className='toast on';setTimeout(function(){t.className='toast'},1800)}
 
 /* tabs + hash routing */
-var TABS=['rounds','map','odds','costs','getting-there','checklist','crew'];
+var TABS=['rounds','cup','map','odds','costs','getting-there','checklist','crew'];
 function show(){var h=location.hash.slice(1);if(TABS.indexOf(h)<0)h='rounds';
+ if(h==='cup')renderDraft();
  TABS.forEach(function(t){$(t).hidden=t!==h});
  document.querySelectorAll('nav button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.tab===h)})}
 document.querySelectorAll('nav button').forEach(function(b){b.onclick=function(){location.hash=b.dataset.tab;window.scrollTo(0,0)}});
@@ -310,11 +313,12 @@ function tick(){var start=new Date('2026-12-11T11:33:00-08:00'),now=new Date(),m
 tick();setInterval(tick,60000);
 
 /* rounds */
-var DEF=[{n:'Pat',h:9},{n:'Twiggy',h:8},{n:'Jordan',h:4},{n:'Nate',h:15},{n:'Chase',h:9},{n:'Micah',h:10.3},{n:'Esparza',h:13.4},{n:'Mike Arling',h:10}];
+var DEF=[{n:'Pat',h:9},{n:'Twiggy',h:8},{n:'Jordan',h:4},{n:'Nate',h:15},{n:'Chase',h:9},{n:'Micah',h:10.3},{n:'Esparza',h:13.4},{n:'Mike Arling',h:23}];
 var ROSTER=store('roster2')||DEF;
 if(!Array.isArray(ROSTER)||ROSTER.length!==8)ROSTER=DEF.map(p=>({...p}));
 function resolveOpenSpot(roster){
  if(roster[7] && roster[7].n==='TBA' && Number(roster[7].h)===12) roster[7]={...DEF[7]};
+ roster.forEach(p=>{if(p.n==='Mike Arling' && Number(p.h)===10)p.h=23});
  return roster;
 }
 ROSTER=resolveOpenSpot(ROSTER);
@@ -463,6 +467,20 @@ window.addEventListener('hashchange',importLineup);importLineup();
 var budget=store('sycuanBudget');if(budget){['golfers','occ','rate'].forEach(id=>{if(budget[id]!==undefined)$(id).value=budget[id]});calc()}
 ['golfers','occ','rate'].forEach(id=>$(id).addEventListener('input',()=>store('sycuanBudget',{golfers:$('golfers').value,occ:$('occ').value,rate:$('rate').value})));
 
+var draft=store('sycuanCaptainDraft')||[];
+if(!Array.isArray(draft)||new Set(draft).size!==draft.length||!draft.every(i=>Number.isInteger(i)&&i>=0&&i<8))draft=[];
+function renderDraft(){
+ const board=$('draftBoard');
+ const teams=[0,1].map(side=>draft.filter((_,i)=>i%2===side));
+ const title=draft.length<2?'Choose captain '+(draft.length+1):draft.length===8?'Teams are set':ROSTER[draft[draft.length%2]].n+' picks next';
+ board.innerHTML='<h3 aria-live="polite">'+esc(title)+'</h3>'+teams.map((team,i)=>team.length?'<h4>Team '+esc(ROSTER[team[0]].n)+'</h4><ul>'+team.map((k,j)=>'<li>'+lbl(ROSTER[k])+(j===0?' · Captain':'')+'</li>').join('')+'</ul>':'').join('')+'<div class="btns">'+ROSTER.map((p,i)=>draft.includes(i)?'':'<button class="btn alt" data-pick="'+i+'">'+lbl(p)+'</button>').join('')+'</div>'+(draft.length?'<p><button class="btn alt" data-undo>Undo last selection</button></p>':'')+'<p class="note">Draft saved on this device.</p>';
+}
+$('draftBoard').onclick=function(event){
+ const button=event.target.closest('button');if(!button)return;
+ if(button.hasAttribute('data-undo'))draft.pop();
+ else if(button.hasAttribute('data-pick')&&!draft.includes(+button.dataset.pick))draft.push(+button.dataset.pick);
+ store('sycuanCaptainDraft',draft);renderDraft();
+};
 show();
 </script>
 </body>
