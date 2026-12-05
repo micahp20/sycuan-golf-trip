@@ -146,6 +146,33 @@ main.wrap{padding-block:28px 48px}main h2{font-size:clamp(2rem,5vw,3rem)}
 nav .wrap{overflow-x:auto;display:flex}nav button{flex:1 0 auto;padding-inline:12px;font-size:.9rem}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #b97713;outline-offset:2px}
 @media(min-width:760px){#days{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cup-row{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.cup-row:last-child{border-bottom:0;padding-bottom:0}
+.cup-rank{font:800 22px var(--display,#174e3b);color:var(--turf);font-variant-numeric:tabular-nums}
+.cup-pts{text-align:right;font-variant-numeric:tabular-nums}
+.cup-pts b{display:block;font:800 22px var(--display,#174e3b);line-height:1}
+.cup-day{border-top:4px solid #226047}
+.cup-group{margin-top:14px}
+.cup-group:first-child{margin-top:4px}
+.cup-match{padding:12px 0;border-top:1px solid var(--line)}
+.cup-game{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cup-vs{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;font-weight:700;margin-top:2px}
+.cup-vs .side{flex:1 1 42%;min-width:0}
+.cup-vs .side.right{text-align:right}
+.cup-vs .vs{flex:0 0 auto;color:var(--muted);font-weight:700;font-size:12px;letter-spacing:.08em}
+.cup-picks{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;margin-top:8px}
+.cup-picks button{min-height:44px;min-width:0;padding:8px 6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 14px var(--body);line-height:1.2;cursor:pointer;white-space:normal;overflow-wrap:anywhere}
+.cup-picks button[aria-pressed=true]{background:var(--turf);border-color:var(--turf);color:#fff}
+.cup-picks button.halve{padding-inline:12px}
+.cup-picks button.halve[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.cup-award{margin:6px 0 0}
+.cup-row.lead .cup-rank{color:#8a6230}
+#cupSchedule{margin:18px 0 10px}
+#cup{scroll-margin-top:72px}
+@media(max-width:380px){
+  .cup-picks{grid-template-columns:1fr}
+  .cup-vs .side.right{text-align:left}
+}
 </style>
 </head>
 <body>
@@ -174,7 +201,12 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #b977
   <p class="note">All times are San Diego local. Fees include carts. Calendar events use the first tee time and a four-hour estimate. Confirm everything with the golf shop.</p>
 </section>
 
-<section id="cup" hidden><h2>Ryder Cup captain picks</h2><p>Two teams of four. Choose both captains, then alternate picks. The first captain selected picks first.</p><div id="draftBoard" class="card"></div></section>
+<section id="cup" hidden>
+  <h2>Ryder Cup</h2>
+  <p>Four pairs, Friday through Monday. An individual nine is worth 1 point and a team nine is worth 2. A tie splits those points. Tap a result to score it, and tap the same result again to clear it. Saved on this device only.</p>
+  <p class="note">Card names in the crew list: Tweg is Twiggy, Mike is Esparza, and M.A. is Mike Arling.</p>
+  <div id="cupRoot"></div>
+</section>
 <section id="map" hidden>
   <h2>Trip map</h2>
   <div class="card mapcard">
@@ -273,7 +305,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #b977
   <div class="card" style="padding:0">
     <div class="scroll"><table class="board" id="board"></table></div>
   </div>
-  <div class="card"><h3>Foursome showdown</h3><p class="note">Lowest combined net score over four rounds. Original A / B teams remain fixed; shuffled tee groups do not change these teams.</p><div class="btns" id="team" style="margin-top:10px"></div></div>
+  <div class="card"><h3>Foursome showdown</h3><p class="note">Lowest combined net score over four rounds. Foursomes A and B are the tee sheet, separate from the cup pairs. Shuffled tee groups do not change these teams.</p><div class="btns" id="team" style="margin-top:10px"></div></div>
   <div class="card"><h3>Your bets</h3><div id="bets"></div></div>
   <p class="note">Net = gross minus handicap. Best round and Blowup are the lowest and highest single-round gross score in the group.</p>
 </section>
@@ -300,7 +332,7 @@ function toast(m){var t=$('toast');t.textContent=m;t.className='toast on';setTim
 /* tabs + hash routing */
 var TABS=['rounds','cup','map','odds','costs','getting-there','checklist','crew'];
 function show(){var h=location.hash.slice(1);if(TABS.indexOf(h)<0)h='rounds';
- if(h==='cup')renderDraft();
+ if(typeof renderCup==='function')renderCup();
  TABS.forEach(function(t){$(t).hidden=t!==h});
  document.querySelectorAll('nav button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.tab===h)})}
 document.querySelectorAll('nav button').forEach(function(b){b.onclick=function(){location.hash=b.dataset.tab;window.scrollTo(0,0)}});
@@ -361,13 +393,13 @@ function rosterRow(i){var p=ROSTER[i];return '<div><input type="text" id="n'+i+'
 $('rostA').innerHTML=[0,1,2,3].map(rosterRow).join('');$('rostB').innerHTML=[4,5,6,7].map(rosterRow).join('');
 var oddsTimer;
 ROSTER.forEach(function(_,i){['n','h'].forEach(function(k){$(k+i).addEventListener('input',function(){
- ROSTER[i]={n:($('n'+i).value.trim()||'Golfer '+(i+1)).slice(0,40),h:Math.min(36,Math.max(0,parseFloat($('h'+i).value)||0))};store('roster2',ROSTER);renderDays();
+ ROSTER[i]={n:($('n'+i).value.trim()||'Golfer '+(i+1)).slice(0,40),h:Math.min(36,Math.max(0,parseFloat($('h'+i).value)||0))};store('roster2',ROSTER);renderDays();if(typeof renderCup==='function')renderCup();
  clearTimeout(oddsTimer);oddsTimer=setTimeout(function(){pick=null;renderOdds();renderSlip()},200)})})});
 $('shuffle').onclick=function(){
  groups=ROUNDS.map(function(){var a=[0,1,2,3,4,5,6,7];for(var i=7;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return [a.slice(0,4),a.slice(4)]});
  store('groups2',groups);renderDays();toast('Foursomes set. See Rounds.')};
 $('clearGroups').onclick=function(){groups=null;store('groups2',null);renderDays();toast('Back to A / B')};
-$('copy').onclick=function(){copyText('SYCUAN GOLF TRIP · Dec 11–14, 2026\nAll tee times Pacific · Carts included\n'+ROUNDS.map(r=>r.label+' · '+r.course+' · '+r.t.map(fmt).join(' / ')+' · $'+r.fee).join('\n')+'\nGolf: $470 each\nHotel: Sycuan Casino Resort · 5469 Casino Way, El Cajon · (619) 445-6002\nCourse: '+CLUB+'\nCrew: '+ROSTER.map(p=>p.n+' ('+p.h+')').join(', ')+'\n'+PUBLIC_URL)};
+$('copy').onclick=function(){copyText('SYCUAN GOLF TRIP · Dec 11–14, 2026\nAll tee times Pacific · Carts included\n'+ROUNDS.map(r=>r.label+' · '+r.course+' · '+r.t.map(fmt).join(' / ')+' · $'+r.fee).join('\n')+'\nGolf: $470 each\nHotel: Sycuan Casino Resort · 5469 Casino Way, El Cajon · (619) 445-6002\nCourse: '+CLUB+'\nCrew: '+ROSTER.map(p=>p.n+' ('+p.h+')').join(', ')+'\n'+cupBlurb()+'\n'+PUBLIC_URL)};
 
 /* odds */
 //SIM-START
@@ -462,25 +494,177 @@ async function shareLink(url){try{if(navigator.share){await navigator.share({tit
 $('shareSite').onclick=()=>shareLink(PUBLIC_URL);
 $('shareCrew').onclick=()=>shareLink(PUBLIC_URL+'#lineup='+encodeURIComponent(JSON.stringify({r:ROSTER,g:groups})));
 function importLineup(){if(!location.hash.startsWith('#lineup='))return;try{var data=JSON.parse(decodeURIComponent(location.hash.slice(8)));if(!Array.isArray(data.r)||data.r.length!==8)throw Error();var rr=data.r.map(p=>({n:String(p.n).slice(0,40),h:Math.min(36,Math.max(0,Number(p.h)||0))}));var gg=data.g;if(gg!==null&&(!Array.isArray(gg)||gg.length!==4||!gg.every(g=>Array.isArray(g)&&g.length===2&&g.every(a=>Array.isArray(a)&&a.length===4)&&g.flat().slice().sort().join(',')==='0,1,2,3,4,5,6,7')))throw Error();ROSTER=resolveOpenSpot(rr);groups=gg;store('roster2',ROSTER);store('groups2',groups);ROSTER.forEach((p,i)=>{$('n'+i).value=p.n;$('h'+i).value=p.h});renderDays();renderOdds();location.hash='crew';toast('Shared lineup loaded')}catch(e){toast('This lineup link is invalid');location.hash='crew'}}
-window.addEventListener('hashchange',importLineup);importLineup();
+window.addEventListener('hashchange',importLineup);
 // Keep budget inputs between visits.
 var budget=store('sycuanBudget');if(budget){['golfers','occ','rate'].forEach(id=>{if(budget[id]!==undefined)$(id).value=budget[id]});calc()}
 ['golfers','occ','rate'].forEach(id=>$(id).addEventListener('input',()=>store('sycuanBudget',{golfers:$('golfers').value,occ:$('occ').value,rate:$('rate').value})));
 
-var draft=store('sycuanCaptainDraft')||[];
-if(!Array.isArray(draft)||new Set(draft).size!==draft.length||!draft.every(i=>Number.isInteger(i)&&i>=0&&i<8))draft=[];
-function renderDraft(){
- const board=$('draftBoard');
- const teams=[0,1].map(side=>draft.filter((_,i)=>i%2===side));
- const title=draft.length<2?'Choose captain '+(draft.length+1):draft.length===8?'Teams are set':ROSTER[draft[draft.length%2]].n+' picks next';
- board.innerHTML='<h3 aria-live="polite">'+esc(title)+'</h3>'+teams.map((team,i)=>team.length?'<h4>Team '+esc(ROSTER[team[0]].n)+'</h4><ul>'+team.map((k,j)=>'<li>'+lbl(ROSTER[k])+(j===0?' · Captain':'')+'</li>').join('')+'</ul>':'').join('')+'<div class="btns">'+ROSTER.map((p,i)=>draft.includes(i)?'':'<button class="btn alt" data-pick="'+i+'">'+lbl(p)+'</button>').join('')+'</div>'+(draft.length?'<p><button class="btn alt" data-undo>Undo last selection</button></p>':'')+'<p class="note">Draft saved on this device.</p>';
+/* Cup card. Sheet nicknames use the roster names already in the app:
+   Tweg → Twiggy (1), Mike → Esparza (6), M.A. → Mike Arling (7).
+   Pair order is the order written on the card, and the seed tiebreak.
+   Saved captain-draft picks stay in localStorage under sycuanCaptainDraft;
+   this does not read or erase them. Match results use sycuanCupResults. */
+var CUP_TEAMS=[
+ {id:'jn',players:[2,3]},
+ {id:'em',players:[6,5]},
+ {id:'tp',players:[1,0]},
+ {id:'ca',players:[4,7]}
+];
+var CUP_PLAYER_TEAM={};
+CUP_TEAMS.forEach(function(t,i){t.players.forEach(function(p){CUP_PLAYER_TEAM[p]=i})});
+var CUP_FIXED=[
+ {id:'d1g1-pat-micah-f',day:1,group:'Group 1',nine:'Front 9',game:'Match play',kind:'ind',a:0,b:5},
+ {id:'d1g1-chase-nate-f',day:1,group:'Group 1',nine:'Front 9',game:'Match play',kind:'ind',a:4,b:3},
+ {id:'d1g1-pat-chase-b',day:1,group:'Group 1',nine:'Back 9',game:'Match play',kind:'ind',a:0,b:4},
+ {id:'d1g1-nate-micah-b',day:1,group:'Group 1',nine:'Back 9',game:'Match play',kind:'ind',a:3,b:5},
+ {id:'d1g2-twig-ma-f',day:1,group:'Group 2',nine:'Front 9',game:'Match play',kind:'ind',a:1,b:7},
+ {id:'d1g2-jordan-mike-f',day:1,group:'Group 2',nine:'Front 9',game:'Match play',kind:'ind',a:2,b:6},
+ {id:'d1g2-twig-jordan-b',day:1,group:'Group 2',nine:'Back 9',game:'Match play',kind:'ind',a:1,b:2},
+ {id:'d1g2-mike-ma-b',day:1,group:'Group 2',nine:'Back 9',game:'Match play',kind:'ind',a:6,b:7},
+ {id:'d2g1-f',day:2,group:'Group 1',nine:'Front 9',game:'Aggregate Stableford',kind:'team',a:0,b:1},
+ {id:'d2g1-b',day:2,group:'Group 1',nine:'Back 9',game:'Best ball match play',kind:'team',a:0,b:1},
+ {id:'d2g2-f',day:2,group:'Group 2',nine:'Front 9',game:'Aggregate Stableford',kind:'team',a:2,b:3},
+ {id:'d2g2-b',day:2,group:'Group 2',nine:'Back 9',game:'Best ball match play',kind:'team',a:2,b:3},
+ {id:'d3g1-pat-mike-f',day:3,group:'Group 1',nine:'Front 9',game:'Match play',kind:'ind',a:0,b:6},
+ {id:'d3g1-jordan-chase-f',day:3,group:'Group 1',nine:'Front 9',game:'Match play',kind:'ind',a:2,b:4},
+ {id:'d3g1-pat-jordan-b',day:3,group:'Group 1',nine:'Back 9',game:'Match play',kind:'ind',a:0,b:2},
+ {id:'d3g1-chase-mike-b',day:3,group:'Group 1',nine:'Back 9',game:'Match play',kind:'ind',a:4,b:6},
+ {id:'d3g2-twig-micah-f',day:3,group:'Group 2',nine:'Front 9',game:'Match play',kind:'ind',a:1,b:5},
+ {id:'d3g2-ma-nate-f',day:3,group:'Group 2',nine:'Front 9',game:'Match play',kind:'ind',a:7,b:3},
+ {id:'d3g2-twig-nate-b',day:3,group:'Group 2',nine:'Back 9',game:'Match play',kind:'ind',a:1,b:3},
+ {id:'d3g2-micah-ma-b',day:3,group:'Group 2',nine:'Back 9',game:'Match play',kind:'ind',a:5,b:7}
+];
+var CUP_PURSE=[50000,20000,10000,0];
+var CUP_DAY_COPY=[
+ '',
+ 'Individual match play.',
+ 'Both groups play aggregate Stableford on the front 9 and best ball match play on the back 9.',
+ 'Individual match play.',
+ 'Seeded team matches. The card crossed out the game names, so each pairing is a front nine and a back nine at the team rate.'
+];
+function cupBlank(){return {players:[0,0,0,0,0,0,0,0],teams:[0,0,0,0],seed:[0,0,0,0],teamGames:[0,0,0,0]}}
+function cupTally(matches,results){
+ var acc=cupBlank();
+ matches.forEach(function(m){
+  var r=results[m.id];
+  if(r!=='a'&&r!=='b'&&r!=='t')return;
+  var win=m.kind==='team'?4:2,tie=win/2;
+  function givePlayer(p,h){acc.players[p]+=h;var t=CUP_PLAYER_TEAM[p];acc.teams[t]+=h;if(m.day<4)acc.seed[t]+=h}
+  function giveTeam(t,h){acc.teams[t]+=h;acc.teamGames[t]+=h;if(m.day<4)acc.seed[t]+=h}
+  if(m.kind==='team'){if(r==='t'){giveTeam(m.a,tie);giveTeam(m.b,tie)}else giveTeam(r==='a'?m.a:m.b,win)}
+  else if(r==='t'){givePlayer(m.a,tie);givePlayer(m.b,tie)}
+  else givePlayer(r==='a'?m.a:m.b,win);
+ });
+ return acc;
 }
-$('draftBoard').onclick=function(event){
- const button=event.target.closest('button');if(!button)return;
- if(button.hasAttribute('data-undo'))draft.pop();
- else if(button.hasAttribute('data-pick')&&!draft.includes(+button.dataset.pick))draft.push(+button.dataset.pick);
- store('sycuanCaptainDraft',draft);renderDraft();
-};
+function cupRank(points){return [0,1,2,3].sort(function(a,b){return points[b]-points[a]||a-b})}
+function cupDay4(seeds){
+ function pairing(i,j,label){
+  var A=seeds[i],B=seeds[j],key='d4-'+CUP_TEAMS[A].id+'-'+CUP_TEAMS[B].id;
+  return [
+   {id:key+'-f',day:4,group:label,nine:'Front 9',game:'Team match',kind:'team',a:A,b:B},
+   {id:key+'-b',day:4,group:label,nine:'Back 9',game:'Team match',kind:'team',a:A,b:B}
+  ];
+ }
+ return pairing(0,1,'1 seed vs 2 seed').concat(pairing(2,3,'3 seed vs 4 seed'));
+}
+function cupPayouts(order,points){
+ var pay=[0,0,0,0],i=0;
+ while(i<order.length){
+  var j=i;while(j+1<order.length&&points[order[j+1]]===points[order[i]])j++;
+  var cents=0,n=j-i+1,k;for(k=i;k<=j;k++)cents+=CUP_PURSE[k];
+  var base=Math.floor(cents/n),rem=cents%n;
+  for(k=i;k<=j;k++)pay[order[k]]=base+(k-i<rem?1:0);
+  i=j+1;
+ }
+ return pay;
+}
+function cupPlaces(order,points){
+ var labels={},i=0;
+ while(i<order.length){
+  var j=i;while(j+1<order.length&&points[order[j+1]]===points[order[i]])j++;
+  for(var k=i;k<=j;k++)labels[order[k]]=(j>i?'T':'')+(i+1);
+  i=j+1;
+ }
+ return labels;
+}
+function fmtPts(h){return h%2?(h/2).toFixed(1):String(h/2)}
+function fmtCents(c){return c%100===0?money(c/100):'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function loadCupResults(){
+ var raw=store('sycuanCupResults'),out={};
+ if(!raw||typeof raw!=='object'||Array.isArray(raw))return out;
+ Object.keys(raw).forEach(function(k){if((raw[k]==='a'||raw[k]==='b'||raw[k]==='t')&&/^[a-z0-9-]{1,40}$/.test(k))out[k]=raw[k]});
+ return out;
+}
+var cupResults=loadCupResults();
+function cupPlayer(i){return esc(ROSTER[i].n)}
+function cupTeamName(ti){var t=CUP_TEAMS[ti];return cupPlayer(t.players[0])+' & '+cupPlayer(t.players[1])}
+function cupSide(m,side){var idx=side==='a'?m.a:m.b;return m.kind==='team'?cupTeamName(idx):cupPlayer(idx)}
+function cupBlurb(){
+ return 'CUP PAIRS\n'+CUP_TEAMS.map(function(t){return ROSTER[t.players[0]].n+' & '+ROSTER[t.players[1]].n}).join('\n')+
+  '\nDay 1 and Day 3: match play, 1 point a nine, half each on a tie\nDay 2: aggregate Stableford front 9, best ball match play back 9, 2 points a nine, 1 each on a tie\nDay 4: 1 seed vs 2 seed and 3 seed vs 4 seed, from Days 1-3 points\nBuy-in $100 each (tentative). Payouts $500 / $200 / $100 / $0';
+}
+function renderStandings(order,acc,seeds,pay,has){
+ var places=cupPlaces(order,acc.teams);
+ var rows=order.map(function(ti){
+  var seedNo=seeds.indexOf(ti)+1;
+  var tied=seeds.some(function(other,i){return other!==ti&&acc.seed[other]===acc.seed[ti]&&Math.abs(seeds.indexOf(ti)-i)===1});
+  var detail=has
+   ?'<div class="note">'+seedNo+' seed'+(tied?' · tiebreak':'')+' · '+CUP_TEAMS[ti].players.map(function(p){return cupPlayer(p)+'\u00a0'+fmtPts(acc.players[p])}).join(' · ')+' · team\u00a0games\u00a0'+fmtPts(acc.teamGames[ti])+'</div>'
+   :'<div class="note">'+seedNo+' seed on the written-order tiebreak</div>';
+  return '<div class="cup-row'+(has&&places[ti]==='1'?' lead':'')+'"><div class="cup-rank">'+(has?places[ti]:String(seedNo))+'</div><div><b>'+cupTeamName(ti)+'</b>'+detail+'</div><div class="cup-pts"><b>'+fmtPts(acc.teams[ti])+'</b><span class="note">'+(pay?fmtCents(pay[ti]):'–')+'</span></div></div>';
+ }).join('');
+ return '<div class="card" aria-live="polite"><h3>Standings</h3><p class="note">The big number is the purse total. The seed uses Days 1–3 only, and that seed sets Monday.</p>'+rows+'</div>';
+}
+function renderPurse(){
+ return '<div class="card"><h3>Buy-in and payouts</h3><table><tr><td>Buy-in</td><td>$100 each, tentative</td></tr><tr><td>1st</td><td>$500</td></tr><tr><td>2nd</td><td>$200</td></tr><tr><td>3rd</td><td>$100</td></tr><tr><td>4th</td><td>$0</td></tr></table><p class="note" style="margin-top:10px">Question marks are still on the $100 buy-in. Eight buy-ins would be $800, the same as $500 + $200 + $100 + $0. Teams tied on points split the money for the places they share.</p></div>';
+}
+function renderMatch(m){
+ var stake=m.kind==='team'?'2 points':'1 point';
+ var vs=m.kind==='ind'?'<div class="cup-vs"><span class="side">'+cupSide(m,'a')+'</span><span class="vs">VS</span><span class="side right">'+cupSide(m,'b')+'</span></div>':'';
+ var pressed=cupResults[m.id];
+ function btn(val,text,cls){return '<button type="button" class="'+(cls||'')+'" data-cup="'+val+'" data-id="'+m.id+'" aria-pressed="'+(pressed===val?'true':'false')+'">'+text+'</button>'}
+ var award='';
+ if(pressed==='a'||pressed==='b')award='<p class="note cup-award">'+cupSide(m,pressed)+' takes '+stake+'</p>';
+ else if(pressed==='t')award='<p class="note cup-award">Halved, '+(m.kind==='team'?'1 point each':'half a point each')+'</p>';
+ return '<div class="cup-match"><div class="cup-game">'+esc(m.nine+' · '+m.game+' · '+stake)+'</div>'+vs+'<div class="cup-picks" role="group" aria-label="'+esc(m.nine+' '+m.game)+'">'+btn('a',cupSide(m,'a'))+btn('t','Halve','halve')+btn('b',cupSide(m,'b'))+'</div>'+award+'</div>';
+}
+function renderDay(day,all,seeds,seedPts){
+ var list=all.filter(function(m){return m.day===day});
+ var r=ROUNDS[day-1];
+ var groups=[];
+ list.forEach(function(m){if(groups.indexOf(m.group)<0)groups.push(m.group)});
+ var body=groups.map(function(g){
+  var ms=list.filter(function(m){return m.group===g});
+  var head='<div class="date">'+esc(g)+'</div>';
+  if(ms[0].kind==='team')head+='<div class="cup-vs"><span class="side">'+cupSide(ms[0],'a')+'</span><span class="vs">VS</span><span class="side right">'+cupSide(ms[0],'b')+'</span></div>';
+  return '<div class="cup-group">'+head+ms.map(renderMatch).join('')+'</div>';
+ }).join('');
+ var seedNote='';
+ if(day===4)seedNote='<p class="note">Seeds from Days 1–3: '+seeds.map(function(ti,i){return (i+1)+' '+cupTeamName(ti)+' ('+fmtPts(seedPts[ti])+')'}).join(', ')+'. Match points from Days 1 and 3 count for that golfer\'s pair, plus the pair\'s Day 2 points. Pairs that are still tied stay in the order written on the card. Monday points count for the purse, not for these seeds.</p>';
+ return '<article class="card cup-day"><div class="date">'+esc(r.label)+' · '+esc(r.course)+'</div><h3>Day '+day+'</h3><p class="note">'+CUP_DAY_COPY[day]+'</p>'+seedNote+body+'</article>';
+}
+function renderCup(){
+ var root=$('cupRoot');if(!root)return;
+ var early=cupTally(CUP_FIXED,cupResults);
+ var seeds=cupRank(early.seed);
+ var all=CUP_FIXED.concat(cupDay4(seeds));
+ var acc=cupTally(all,cupResults);
+ var has=all.some(function(m){return !!cupResults[m.id]});
+ var order=cupRank(acc.teams);
+ var pay=has?cupPayouts(order,acc.teams):null;
+ var y=window.scrollY;
+ root.innerHTML=renderStandings(order,acc,seeds,pay,has)+renderPurse()+'<h3 id="cupSchedule">The matches</h3>'+[1,2,3,4].map(function(d){return renderDay(d,all,seeds,acc.seed)}).join('');
+ window.scrollTo(0,y);
+}
+$('cupRoot').addEventListener('click',function(ev){
+ var b=ev.target.closest('button[data-cup]');if(!b)return;
+ var id=b.getAttribute('data-id'),val=b.getAttribute('data-cup');
+ if((val!=='a'&&val!=='b'&&val!=='t')||!/^[a-z0-9-]{1,40}$/.test(id||''))return;
+ if(cupResults[id]===val)delete cupResults[id];else cupResults[id]=val;
+ store('sycuanCupResults',cupResults);renderCup();
+});
+importLineup();
 show();
 </script>
 </body>
