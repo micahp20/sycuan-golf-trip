@@ -327,7 +327,7 @@ footer .crest{width:40px;height:40px}
     <h3>Friday and Sunday · 1 v 1 match play</h3>
     <p>Friday and Sunday are match play on Oak Glen. Each front 9 and each back 9 is its own 1 v 1. The carts that day are just who rides together. They are not the teams.</p>
     <blockquote class="quote">1 v 1's – Winner of the match receives 1 point (1/2 point for tie) for his team.</blockquote>
-    <p>The lower Oak Glen handicap plays that nine at scratch. The higher player gets half the difference, and a half stroke rounds up. Those strokes go on the hardest holes of that nine, using the men's stroke index. A difference of 1 is half a stroke, which rounds up to 1. A difference of 7 is 3.5, which rounds up to 4.</p>
+    <p>Half of each player's Oak Glen handicap is his nine-hole number, and .5 rounds up. The lower nine-hole number plays scratch. The higher player gets the difference between the two. Those strokes go on the hardest holes of that nine, using the men's stroke index. Chase is 7, which halves to 4. Nate is 14, which halves to 7. Nate gets 7 − 4 = 3.</p>
   </div>
 
   <div class="card">
@@ -349,7 +349,7 @@ footer .crest{width:40px;height:40px}
   <div class="card">
     <h3>Saturday and Monday · back 9</h3>
     <blockquote class="quote">Back 9: Best Ball Match Play</blockquote>
-    <p>All four players in that match play off the lowest Willow Glen handicap in the group. That player plays the nine at scratch. Each of the others gets half the difference, and a half stroke rounds up, on the hardest holes of the back 9. The team counts its better net ball. That nine is a 2 v 2: 2 points for the win, 1 point each on a tie.</p>
+    <p>Half of each player's Willow Glen handicap is his nine-hole number, and .5 rounds up. The lowest nine-hole number in that foursome plays scratch. Each of the others gets the difference between his rounded half and that lowest rounded half, on the hardest holes of the back 9. The team counts its better net ball. That nine is a 2 v 2: 2 points for the win, 1 point each on a tie.</p>
   </div>
 
   <div class="card">
@@ -829,11 +829,13 @@ function allowance(m){
   var ids = matchRoster(m);
   var hc = {}, count = {}, pops = {};
   ids.forEach(function(id){ hc[id] = BY_ID[id][info.key]; });
+  var halves = {};
+  ids.forEach(function(id){ halves[id] = roundHalfUp(hc[id] * 0.5); });
   if (m.game === 'Aggregate Stableford') {
-    ids.forEach(function(id){ count[id] = roundHalfUp(hc[id] / 2); });
+    ids.forEach(function(id){ count[id] = halves[id]; });
   } else {
-    var low = ids.reduce(function(n, id){ return Math.min(n, hc[id]); }, Infinity);
-    ids.forEach(function(id){ count[id] = roundHalfUp((hc[id] - low) / 2); });
+    var lowHalf = ids.reduce(function(n, id){ return Math.min(n, halves[id]); }, Infinity);
+    ids.forEach(function(id){ count[id] = halves[id] - lowHalf; });
   }
   ids.forEach(function(id){ pops[id] = allocate(count[id], info.holes); });
   return {holes:info.holes, ids:ids, hc:hc, count:count, pops:pops, course:info.key};
@@ -957,9 +959,9 @@ function strokeSig(id, a){
 }
 var EXPECTED_STROKES = {
   'fri-1144-f-pat-micah': {pat:'', micah:'5'},
-  'fri-1144-f-chase-nate': {chase:'', nate:'1,5,7,9'},
+  'fri-1144-f-chase-nate': {chase:'', nate:'1,5,9'},
   'fri-1144-b-pat-chase': {pat:'', chase:''},
-  'fri-1144-b-nate-micah': {nate:'10,16,18', micah:''},
+  'fri-1144-b-nate-micah': {nate:'16,18', micah:''},
   'fri-1155-f-twig-ma': {twig:'', ma:'1,2,3,4,5,6,7,8,9'},
   'fri-1155-f-jordan-mike': {jordan:'', mike:'1,3,5,7,8,9'},
   'fri-1155-b-twig-jordan': {twig:'16,18', jordan:''},
@@ -969,13 +971,13 @@ var EXPECTED_STROKES = {
   'sat-0921-f': {jordan:'3,8', nate:'1,2,3,4,5,6,7,8', micah:'1,3,5,7,8', mike:'1,2,3,4,5,6,7,8'},
   'sat-0921-b': {jordan:'', nate:'10,11,14,15,16,17', micah:'15,16,17', mike:'10,11,14,15,16,17'},
   'sun-0932-f-pat-jordan': {pat:'1,5,9', jordan:''},
-  'sun-0932-f-chase-mike': {chase:'', mike:'1,5,7,9'},
-  'sun-0932-b-pat-mike': {pat:'', mike:'10,13,16,18'},
+  'sun-0932-f-chase-mike': {chase:'', mike:'1,5,9'},
+  'sun-0932-b-pat-mike': {pat:'', mike:'10,16,18'},
   'sun-0932-b-jordan-chase': {jordan:'', chase:'10,16,18'},
   'sun-0943-f-twig-micah': {twig:'', micah:'5,9'},
   'sun-0943-f-nate-ma': {nate:'', ma:'1,3,5,7,9'},
   'sun-0943-b-twig-nate': {twig:'', nate:'10,13,16,18'},
-  'sun-0943-b-micah-ma': {micah:'', ma:'10,11,12,13,15,16,17,18'},
+  'sun-0943-b-micah-ma': {micah:'', ma:'10,11,12,13,16,17,18'},
   'mon-0932-f': {chase:'1,3,7,8', ma:'1x2,2,3x2,4,5,6,7x2,8x2,9', micah:'1,3,5,7,8', mike:'1,2,3,4,5,6,7,8'},
   'mon-0932-b': {chase:'', ma:'10,11,12,13,14,15,16,17,18', micah:'16', mike:'11,15,16,17'},
   'mon-0943-f': {pat:'1,3,7,8', twig:'1,3,7,8', jordan:'3,8', nate:'1,2,3,4,5,6,7,8'},
