@@ -112,7 +112,9 @@ h3{font-size:1.28rem;margin:0 0 6px}
 .si-grid div{font-size:14px;padding:4px 0;border-bottom:1px solid var(--line)}
 .si-grid b{display:inline-block;min-width:1.5em}
 .hole{padding:10px 0;border-top:1px solid var(--line)}
-.holehd{font-size:13px;font-weight:700;letter-spacing:.03em;color:var(--crimson-deep)}
+.holehd{font-size:15px;font-weight:700;letter-spacing:.02em;color:var(--crimson-deep)}
+.holeidx{font-size:13px;color:var(--muted);margin-top:2px}
+.scratch{color:var(--muted);font-weight:500;font-size:13px}
 .holeins{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
 .holeins label{margin:0;font-size:14px;font-weight:700}
 .holeins input{min-height:48px;text-align:center;font-weight:700;padding:8px}
@@ -371,7 +373,7 @@ footer .crest{width:40px;height:40px}
 
   <div class="card">
     <h3>Men's stroke index</h3>
-    <p>Stroke index 1 is the hardest hole. Strokes for a nine go to the lowest indexes on that nine. Two strokes on a hole are marked (2).</p>
+    <p>Stroke index 1 is the hardest hole on the course. It is a rank, not a stroke count. A hole marked stroke index 12 does not give 12 strokes. Match play and best ball give at most 1 stroke on a hole. Stableford gives at most 2, and only M.A. reaches 2.</p>
     <h3 class="gap">Oak Glen</h3>
     <div id="siOak"></div>
     <h3 class="gap">Willow Glen</h3>
@@ -836,14 +838,22 @@ function allowance(m){
   ids.forEach(function(id){ pops[id] = allocate(count[id], info.holes); });
   return {holes:info.holes, ids:ids, hc:hc, count:count, pops:pops, course:info.key};
 }
+function strokeBits(id, a){
+  var groups = {};
+  a.holes.forEach(function(h){
+    var s = a.pops[id][h.n] || 0;
+    if (!s) return;
+    if (!groups[s]) groups[s] = [];
+    groups[s].push(h.n);
+  });
+  return Object.keys(groups).map(function(k){ return +k; }).sort(function(x, y){ return y - x; }).map(function(s){
+    var holes = groups[s].map(function(n){ return 'hole ' + n; }).join(', ');
+    return s + (s === 1 ? ' stroke' : ' strokes') + ' on ' + holes;
+  });
+}
 function strokeSentence(id, a){
-  var total = a.count[id];
-  if (!total) return pname(id) + ' plays scratch';
-  var list = a.holes.filter(function(h){ return a.pops[id][h.n] > 0; }).sort(function(x, y){ return x.n - y.n; }).map(function(h){
-    var s = a.pops[id][h.n];
-    return 'hole ' + h.n + (s > 1 ? ' (' + s + ')' : '');
-  }).join(', ');
-  return pname(id) + ' gets ' + total + (total === 1 ? ' stroke' : ' strokes') + ' on ' + list;
+  if (!a.count[id]) return pname(id) + ' plays scratch';
+  return pname(id) + ': ' + strokeBits(id, a).join('; ');
 }
 function strokeHtml(m){
   var a = allowance(m);
@@ -939,20 +949,61 @@ function holeResultText(m, h, bag){
   if (an === bn) return 'Net ' + an + ' · halved';
   return 'Net ' + an + '–' + bn + ' · ' + sideName(m, an < bn ? 'a' : 'b');
 }
+function strokeSig(id, a){
+  return a.holes.filter(function(h){ return a.pops[id][h.n]; }).map(function(h){
+    var s = a.pops[id][h.n];
+    return s > 1 ? h.n + 'x' + s : String(h.n);
+  }).join(',');
+}
+var EXPECTED_STROKES = {
+  'fri-1144-f-pat-micah': {pat:'', micah:'5'},
+  'fri-1144-f-chase-nate': {chase:'', nate:'1,5,7,9'},
+  'fri-1144-b-pat-chase': {pat:'', chase:''},
+  'fri-1144-b-nate-micah': {nate:'10,16,18', micah:''},
+  'fri-1155-f-twig-ma': {twig:'', ma:'1,2,3,4,5,6,7,8,9'},
+  'fri-1155-f-jordan-mike': {jordan:'', mike:'1,3,5,7,8,9'},
+  'fri-1155-b-twig-jordan': {twig:'16,18', jordan:''},
+  'fri-1155-b-ma-mike': {ma:'10,12,13,16,18', mike:''},
+  'sat-0910-f': {chase:'1,3,7,8', ma:'1x2,2,3x2,4,5,6,7x2,8x2,9', pat:'1,3,7,8', twig:'1,3,7,8'},
+  'sat-0910-b': {chase:'', ma:'10,11,12,13,14,15,16,17,18', pat:'', twig:''},
+  'sat-0921-f': {jordan:'3,8', nate:'1,2,3,4,5,6,7,8', micah:'1,3,5,7,8', mike:'1,2,3,4,5,6,7,8'},
+  'sat-0921-b': {jordan:'', nate:'10,11,14,15,16,17', micah:'15,16,17', mike:'10,11,14,15,16,17'},
+  'sun-0932-f-pat-jordan': {pat:'1,5,9', jordan:''},
+  'sun-0932-f-chase-mike': {chase:'', mike:'1,5,7,9'},
+  'sun-0932-b-pat-mike': {pat:'', mike:'10,13,16,18'},
+  'sun-0932-b-jordan-chase': {jordan:'', chase:'10,16,18'},
+  'sun-0943-f-twig-micah': {twig:'', micah:'5,9'},
+  'sun-0943-f-nate-ma': {nate:'', ma:'1,3,5,7,9'},
+  'sun-0943-b-twig-nate': {twig:'', nate:'10,13,16,18'},
+  'sun-0943-b-micah-ma': {micah:'', ma:'10,11,12,13,15,16,17,18'},
+  'mon-0932-f': {chase:'1,3,7,8', ma:'1x2,2,3x2,4,5,6,7x2,8x2,9', micah:'1,3,5,7,8', mike:'1,2,3,4,5,6,7,8'},
+  'mon-0932-b': {chase:'', ma:'10,11,12,13,14,15,16,17,18', micah:'16', mike:'11,15,16,17'},
+  'mon-0943-f': {pat:'1,3,7,8', twig:'1,3,7,8', jordan:'3,8', nate:'1,2,3,4,5,6,7,8'},
+  'mon-0943-b': {pat:'16,17', twig:'16,17', jordan:'', nate:'10,11,14,15,16,17'}
+};
 (function auditStrokes(){
-  function countOf(id, pid){ return allowance(MATCHES.filter(function(m){ return m.id === id; })[0]).count[pid]; }
-  function holesOf(id, pid){
-    var a = allowance(MATCHES.filter(function(m){ return m.id === id; })[0]);
-    return a.holes.filter(function(h){ return a.pops[pid][h.n] > 0; }).map(function(h){ return h.n + ':' + a.pops[pid][h.n]; }).join(',');
-  }
-  if (countOf('fri-1144-f-pat-micah', 'micah') !== 1 || holesOf('fri-1144-f-pat-micah', 'micah') !== '5:1') throw new Error('pat micah');
-  if (countOf('fri-1144-f-pat-micah', 'pat') !== 0) throw new Error('pat scratch');
-  if (countOf('fri-1144-b-pat-chase', 'pat') !== 0 || countOf('fri-1144-b-pat-chase', 'chase') !== 0) throw new Error('even match');
-  if (countOf('fri-1144-f-chase-nate', 'nate') !== 4) throw new Error('nate 4');
-  if (countOf('sat-0921-f', 'jordan') !== 2 || holesOf('sat-0921-f', 'jordan') !== '3:1,8:1') throw new Error('jordan holes');
-  if (countOf('sat-0910-b', 'ma') !== 9 || countOf('sat-0910-b', 'chase') !== 0) throw new Error('sat best');
-  if (countOf('mon-0943-b', 'pat') !== 2 || holesOf('mon-0943-b', 'pat') !== '16:1,17:1') throw new Error('mon pat');
-  if (countOf('fri-1155-f-twig-ma', 'ma') !== 9) throw new Error('ma nine');
+  var seenIds = {};
+  MATCHES.forEach(function(m){
+    if (seenIds[m.id] || !EXPECTED_STROKES[m.id]) throw new Error('missing table ' + m.id);
+    seenIds[m.id] = 1;
+    var a = allowance(m);
+    var cap = m.game === 'Aggregate Stableford' ? 2 : 1;
+    var expect = EXPECTED_STROKES[m.id];
+    a.ids.forEach(function(id){
+      var sum = 0;
+      a.holes.forEach(function(h){
+        var s = a.pops[id][h.n] || 0;
+        if (s > cap) throw new Error(m.id + ' ' + id + ' hole ' + h.n + ' has ' + s + ' strokes');
+        sum += s;
+      });
+      if (sum !== a.count[id]) throw new Error('stroke sum ' + m.id + ' ' + id);
+      if (strokeSig(id, a) !== expect[id]) throw new Error(m.id + ' ' + id + ' got ' + strokeSig(id, a));
+    });
+    Object.keys(expect).forEach(function(id){
+      if (a.ids.indexOf(id) < 0) throw new Error('extra ' + m.id + ' ' + id);
+    });
+  });
+  if (Object.keys(seenIds).length !== 24) throw new Error('match count');
   ['oak','willow'].forEach(function(key){
     var seen = {};
     COURSES[key].front.concat(COURSES[key].back).forEach(function(h){
@@ -1090,10 +1141,11 @@ function renderMatch(m){
     var inputs = a.ids.map(function(pid){
       var pop = a.pops[pid][h.n] || 0;
       var val = bag && bag[pid] && bag[pid][h.n] ? bag[pid][h.n] : '';
-      return '<label>' + esc(pname(pid)) + (pop ? ' <span class="pop" title="' + pop + ' stroke' + (pop > 1 ? 's' : '') + '">' + pop + '</span>' : '') +
-        '<input type="number" inputmode="numeric" min="1" max="15" data-mid="' + m.id + '" data-pid="' + pid + '" data-hole="' + h.n + '" aria-label="' + esc(pname(pid) + ' gross, hole ' + h.n) + '" value="' + val + '"></label>';
+      var badge = pop ? ' <span class="pop">' + pop + (pop === 1 ? ' stroke' : ' strokes') + '</span>' : ' <span class="scratch">scratch</span>';
+      return '<label>' + esc(pname(pid)) + badge +
+        '<input type="number" inputmode="numeric" min="1" max="15" data-mid="' + m.id + '" data-pid="' + pid + '" data-hole="' + h.n + '" aria-label="' + esc(pname(pid) + ' gross score, hole ' + h.n) + '" value="' + val + '"></label>';
     }).join('');
-    return '<div class="hole"><div class="holehd">Hole ' + h.n + ' · Par ' + h.par + ' · SI ' + h.si + '</div><div class="holeins' + (a.ids.length > 2 ? ' four' : '') + '">' + inputs + '</div><div class="holeout" id="out-' + m.id + '-' + h.n + '">' + esc(holeResultText(m, h, bag)) + '</div></div>';
+    return '<div class="hole"><div class="holehd">Hole ' + h.n + ' · par ' + h.par + '</div><div class="holeidx">Stroke index ' + h.si + '. Rank only, not strokes.</div><div class="holeins' + (a.ids.length > 2 ? ' four' : '') + '">' + inputs + '</div><div class="holeout" id="out-' + m.id + '-' + h.n + '">' + esc(holeResultText(m, h, bag)) + '</div></div>';
   }).join('');
   return '<div class="cup-match" id="match-' + m.id + '"><div class="cup-game">' + esc(m.nine + ' · ' + m.game + ' · ' + stake) + '</div>' + vs +
     strokeHtml(m) + holes + '<p class="note" id="state-' + m.id + '">' + esc(matchStatus(m, ev)) + '</p></div>';
