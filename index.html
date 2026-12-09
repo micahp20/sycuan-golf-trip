@@ -309,8 +309,9 @@ footer .crest{width:40px;height:40px}
 
 <section id="score" role="tabpanel" aria-labelledby="tab-score" hidden>
   <h2>Christmas Cup</h2>
-  <p class="lead">Enter the gross score on each hole. The page applies the strokes, then the net score, the Stableford points, and who won the nine. Saved on this phone only.</p>
+  <p class="lead">Open your round, pick the match, and enter each gross score. Every phone shares this card. The page applies the strokes, the net score, the Stableford points, and who won the nine.</p>
   <p>A 1 v 1 is 1 point, and a tie is 1/2. A 2 v 2 is 2 points, and a tie is 1 each. The stroke rules are on <a href="#rules">Rules</a>.</p>
+  <p id="liveState" class="note tight">Connecting to the shared card…</p>
   <div id="scoreRoot"></div>
 </section>
 
@@ -508,7 +509,7 @@ footer .crest{width:40px;height:40px}
 
 <footer>
   <svg class="crest" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="36" r="20" fill="#1b4332" stroke="#e8c56b" stroke-width="3"/><rect x="28" y="8" width="8" height="8" rx="1.5" fill="#e8c56b"/><rect x="30.2" y="16" width="3.6" height="6" fill="#e8c56b"/><path d="M18 34h28M16 42h32" stroke="#f3d48a" stroke-width="2" fill="none"/><circle cx="44" cy="26" r="3.5" fill="#fff8ee"/></svg>
-  <p>Santa's SoCal Sleighride · Christmas Cup Snowball Shootout '26<br>Planning guide, not a reservation. Scores stay on this phone.</p>
+  <p>Santa's SoCal Sleighride · Christmas Cup Snowball Shootout '26<br>Planning guide, not a reservation. Scores are shared with the group.</p>
 </footer>
 <div class="toast" id="toast" role="status"></div>
 
@@ -1143,7 +1144,7 @@ function renderMatch(m){
       var val = bag && bag[pid] && bag[pid][h.n] ? bag[pid][h.n] : '';
       var badge = pop ? ' <span class="pop">' + pop + (pop === 1 ? ' stroke' : ' strokes') + '</span>' : ' <span class="scratch">scratch</span>';
       return '<label>' + esc(pname(pid)) + badge +
-        '<input type="number" inputmode="numeric" min="1" max="15" data-mid="' + m.id + '" data-pid="' + pid + '" data-hole="' + h.n + '" aria-label="' + esc(pname(pid) + ' gross score, hole ' + h.n) + '" value="' + val + '"></label>';
+        '<input type="number" inputmode="numeric" min="1" max="15" data-mid="' + m.id + '" data-pid="' + pid + '" data-hole="' + h.n + '" data-saved="' + val + '" aria-label="' + esc(pname(pid) + ' gross score, hole ' + h.n) + '" value="' + val + '"></label>';
     }).join('');
     return '<div class="hole"><div class="holehd">Hole ' + h.n + ' · par ' + h.par + '</div><div class="holeidx">Stroke index ' + h.si + '. Rank only, not strokes.</div><div class="holeins' + (a.ids.length > 2 ? ' four' : '') + '">' + inputs + '</div><div class="holeout" id="out-' + m.id + '-' + h.n + '">' + esc(holeResultText(m, h, bag)) + '</div></div>';
   }).join('');
@@ -1184,7 +1185,7 @@ function renderScore(){
   }).join('');
   root.innerHTML =
     '<div class="card" id="standingsCard" aria-live="polite">' + standingsInner(order, acc, groups, has, scored, tieNote) + '</div>' + jumps + days +
-    '<button class="btn alt" type="button" id="clearScores">Clear all scores</button>';
+    '<p class="note">Empty a box to clear that hole. Changing a score that is already saved asks first.</p>';
   window.scrollTo(0, y);
   if (focusKey) {
     var parts = focusKey.split(':');
@@ -1241,20 +1242,124 @@ function paintStandings(){
   card.innerHTML = standingsInner(order, acc, groups, has, scored, tied);
   window.scrollTo(0, y);
 }
+function setCell(mid, pid, hole, value){
+  if (!gross[mid]) gross[mid] = {};
+  if (!gross[mid][pid]) gross[mid][pid] = {};
+  if (value == null) delete gross[mid][pid][hole];
+  else gross[mid][pid][hole] = value;
+  store('sycuanGross', gross);
+}
+function scoreInput(mid, pid, hole){
+  return document.querySelector('input[data-mid="' + mid + '"][data-pid="' + pid + '"][data-hole="' + hole + '"]');
+}
+function showCell(mid, pid, hole, value){
+  var input = scoreInput(mid, pid, hole);
+  if (!input || document.activeElement === input) return;
+  var shown = value == null ? '' : String(value);
+  input.value = shown;
+  input.dataset.saved = shown;
+}
+function applyCell(mid, pid, hole, value){
+  setCell(mid, pid, hole, value);
+  showCell(mid, pid, hole, value);
+  paintMatch(mid);
+  paintStandings();
+}
+function setLive(state){
+  var el = $('liveState');
+  if (!el) return;
+  el.textContent = state === 'live'
+    ? 'Live. Every phone is on this card.'
+    : state === 'offline'
+      ? 'Offline. New scores stay on this phone and sync when you are back.'
+      : 'Connecting to the shared card…';
+}
+var SB_URL = 'https://htcvdwxoobogdiaqltil.supabase.co';
+var SB_KEY = 'sb_publishable_Elx1Tm3phc-WzwBqdk973g_YMqO-Yi2';
+var sb = null;
+var scoreFlushing = false;
+var scoreFlushAgain = false;
+function queueScore(mid, pid, hole, value){
+  var q = store('sycuanScoreQueue') || {};
+  if (Array.isArray(q) || !q || typeof q !== 'object') q = {};
+  q[mid + '|' + pid + '|' + hole] = {mid:mid, pid:pid, hole:hole, gross:value};
+  store('sycuanScoreQueue', q);
+}
+function pushScore(item){
+  if (!sb) return Promise.resolve(false);
+  var req = item.gross == null
+    ? sb.from('cup_scores').delete().eq('match_id', item.mid).eq('player_id', item.pid).eq('hole', item.hole)
+    : sb.from('cup_scores').upsert({match_id:item.mid, player_id:item.pid, hole:item.hole, gross:item.gross}, {onConflict:'match_id,player_id,hole'});
+  return req.then(function(res){ return !res.error; }).catch(function(){ return false; });
+}
+function flushScores(){
+  if (!sb || !navigator.onLine) return Promise.resolve();
+  if (scoreFlushing) { scoreFlushAgain = true; return Promise.resolve(); }
+  var q = store('sycuanScoreQueue') || {};
+  var keys = Object.keys(q);
+  if (!keys.length) { setLive('live'); return Promise.resolve(); }
+  scoreFlushing = true;
+  var failed = {};
+  var chain = Promise.resolve();
+  keys.forEach(function(key){
+    chain = chain.then(function(){
+      return pushScore(q[key]).then(function(ok){ if (!ok) failed[key] = q[key]; });
+    });
+  });
+  return chain.then(function(){
+    var latest = store('sycuanScoreQueue') || {};
+    keys.forEach(function(key){
+      if (failed[key]) { latest[key] = failed[key]; return; }
+      if (latest[key] && latest[key].gross === q[key].gross) delete latest[key];
+    });
+    store('sycuanScoreQueue', latest);
+    scoreFlushing = false;
+    var more = Object.keys(latest).length > 0;
+    setLive(more && !navigator.onLine ? 'offline' : 'live');
+    if (scoreFlushAgain || more) { scoreFlushAgain = false; return flushScores(); }
+  }).catch(function(){
+    scoreFlushing = false;
+    setLive('offline');
+  });
+}
+function publishScore(mid, pid, hole, value){
+  queueScore(mid, pid, hole, value);
+  if (!navigator.onLine || !sb) { setLive('offline'); return; }
+  flushScores();
+}
+function startLive(){
+  if (!navigator.onLine) { setLive('offline'); return; }
+  import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.86.0/+esm').then(function(mod){
+    sb = mod.createClient(SB_URL, SB_KEY, {realtime:{params:{eventsPerSecond:5}}});
+    return sb.from('cup_scores').select('match_id,player_id,hole,gross');
+  }).then(function(res){
+    if (!res || res.error) throw new Error('load');
+    (res.data || []).forEach(function(row){ applyCell(row.match_id, row.player_id, row.hole, row.gross); });
+    sb.channel('cup-scores').on('postgres_changes', {event:'*', schema:'public', table:'cup_scores'}, function(payload){
+      if (payload.eventType === 'DELETE') {
+        var oldRow = payload.old || {};
+        if (oldRow.match_id) applyCell(oldRow.match_id, oldRow.player_id, oldRow.hole, null);
+      } else if (payload.new && payload.new.match_id) {
+        applyCell(payload.new.match_id, payload.new.player_id, payload.new.hole, payload.new.gross);
+      }
+    }).subscribe(function(status){
+      if (status === 'SUBSCRIBED') { setLive('live'); flushScores(); }
+      else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') setLive('offline');
+    });
+  }).catch(function(){ setLive('offline'); });
+}
+window.addEventListener('online', function(){ if (!sb) startLive(); else flushScores(); });
+window.addEventListener('offline', function(){ setLive('offline'); });
 $('scoreRoot').addEventListener('click', function(ev){
   var jump = ev.target.closest('[data-jump]');
-  if (jump) {
-    var el = $(jump.getAttribute('data-jump'));
-    if (el) el.scrollIntoView({block:'start'});
-    return;
-  }
-  if (ev.target.closest('#clearScores')) {
-    if (!confirm('Clear every gross score saved on this phone?')) return;
-    gross = {};
-    store('sycuanGross', gross);
-    renderScore();
-    toast('Scores cleared on this phone.');
-  }
+  if (!jump) return;
+  var el = $(jump.getAttribute('data-jump'));
+  if (el) el.scrollIntoView({block:'start'});
+});
+$('scoreRoot').addEventListener('focusin', function(ev){
+  var input = ev.target;
+  if (!input.matches || !input.matches('input[data-hole]')) return;
+  input.dataset.before = input.dataset.saved || '';
 });
 $('scoreRoot').addEventListener('input', function(ev){
   var input = ev.target;
@@ -1263,17 +1368,56 @@ $('scoreRoot').addEventListener('input', function(ev){
   var pid = input.getAttribute('data-pid');
   var hole = +input.getAttribute('data-hole');
   var raw = String(input.value).trim();
-  if (!gross[mid]) gross[mid] = {};
-  if (!gross[mid][pid]) gross[mid][pid] = {};
-  if (raw === '') delete gross[mid][pid][hole];
+  if (raw === '') setCell(mid, pid, hole, null);
   else {
     var n = parseInt(raw, 10);
     if (!(n >= 1 && n <= 15)) return;
-    gross[mid][pid][hole] = n;
+    setCell(mid, pid, hole, n);
   }
-  store('sycuanGross', gross);
   paintMatch(mid);
   paintStandings();
+});
+$('scoreRoot').addEventListener('change', function(ev){
+  var input = ev.target;
+  if (!input.matches || !input.matches('input[data-hole]')) return;
+  var mid = input.getAttribute('data-mid');
+  var pid = input.getAttribute('data-pid');
+  var hole = +input.getAttribute('data-hole');
+  var before = input.dataset.before != null ? input.dataset.before : (input.dataset.saved || '');
+  var raw = String(input.value).trim();
+  var next = '';
+  if (raw !== '') {
+    var n = parseInt(raw, 10);
+    if (!(n >= 1 && n <= 15)) {
+      input.value = before;
+      setCell(mid, pid, hole, before === '' ? null : +before);
+      paintMatch(mid);
+      paintStandings();
+      return;
+    }
+    next = String(n);
+  }
+  if (next === before) {
+    input.dataset.saved = before;
+    return;
+  }
+  var who = pname(pid);
+  var ok = before === '' || confirm(next === ''
+    ? 'Clear ' + who + ' on hole ' + hole + '? It was ' + before + '.'
+    : 'Change ' + who + ' on hole ' + hole + ' from ' + before + ' to ' + next + '?');
+  if (!ok) {
+    input.value = before;
+    setCell(mid, pid, hole, before === '' ? null : +before);
+    paintMatch(mid);
+    paintStandings();
+    return;
+  }
+  input.dataset.saved = next;
+  input.dataset.before = next;
+  setCell(mid, pid, hole, next === '' ? null : +next);
+  paintMatch(mid);
+  paintStandings();
+  publishScore(mid, pid, hole, next === '' ? null : +next);
 });
 
 function teamListHtml(){
@@ -1683,6 +1827,7 @@ tick();
 setInterval(tick, 60000);
 renderScore();
 show();
+startLive();
 })();
 </script>
 </body>
